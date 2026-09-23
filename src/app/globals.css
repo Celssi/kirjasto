@@ -19,6 +19,116 @@ a {
   text-decoration: none;
 }
 
+.scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 78%;
+  height: 40%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 1rem;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.scanner-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: #2dd4bf;
+  box-shadow: 0 0 12px #2dd4bf;
+  animation: scanner-sweep 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes scanner-sweep {
+  from {
+    top: 12%;
+  }
+  to {
+    top: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner-line {
+    animation: none;
+    top: 50%;
+  }
+}
+
+.scan-match {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 1rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.scan-match:hover {
+  background: rgba(15, 118, 110, 0.06);
+}
+
+.scan-match:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.category-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}
+
+.category-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.item-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 280px;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0.75rem;
+}
+
+.item-card:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 3px;
+}
+
+.item-card-cover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.item-card:hover .item-card-cover,
+.item-card:focus-visible .item-card-cover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.14);
+}
+
 @supports (height: 100dvh) {
   .mobile-modal {
     height: 100dvh !important;

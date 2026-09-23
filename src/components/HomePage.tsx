@@ -9,9 +9,9 @@ import {
 } from 'next/navigation';
 import { AnimatePresence, m } from 'motion/react';
 import { useAuth } from '@/context/AuthContext';
-import type { LibraryItem, ViewMode } from '@/types';
+import type { ItemDraft, LibraryItem, ViewMode } from '@/types';
 import { usePWA } from '@/hooks/usePWA';
-import { getItem, getAllItems, filterItems } from '@/lib/firestore';
+import { getItem, getAllItems, filterItems, deleteItem } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { motionTransition, useMotionSafeTransition } from '@/lib/motion';
 import LoginPage from '@/components/LoginPage';
@@ -19,6 +19,7 @@ import AppHeader from '@/components/AppHeader';
 import ItemsList from '@/components/ItemsList';
 import ItemEditor from '@/components/ItemEditor';
 import ItemViewer from '@/components/ItemViewer';
+import { BarcodeSearchDialog } from '@/components/BarcodeSearchDialog';
 
 function getViewFromSearchParams(
   searchParams: ReadonlyURLSearchParams
@@ -42,6 +43,9 @@ type HomeState = {
   selectedCategory: string;
   missingOnly: boolean;
   listRefreshTrigger: number;
+  deleting: boolean;
+  draft: ItemDraft | null;
+  scanOpen: boolean;
 };
 
 type HomeAction =
@@ -49,7 +53,10 @@ type HomeAction =
   | { type: 'setSelectedCategory'; selectedCategory: string }
   | { type: 'setMissingOnly'; missingOnly: boolean }
   | { type: 'setSelectedItem'; item: LibraryItem | null }
-  | { type: 'refreshList' };
+  | { type: 'setDraft'; draft: ItemDraft }
+  | { type: 'setScanOpen'; scanOpen: boolean }
+  | { type: 'refreshList' }
+  | { type: 'setDeleting'; deleting: boolean };
 
 function homeReducer(state: HomeState, action: HomeAction): HomeState {
   switch (action.type) {
@@ -60,9 +67,15 @@ function homeReducer(state: HomeState, action: HomeAction): HomeState {
     case 'setMissingOnly':
       return { ...state, missingOnly: action.missingOnly };
     case 'setSelectedItem':
-      return { ...state, selectedItem: action.item };
+      return { ...state, selectedItem: action.item, draft: null };
+    case 'setDraft':
+      return { ...state, selectedItem: null, draft: action.draft };
+    case 'setScanOpen':
+      return { ...state, scanOpen: action.scanOpen };
     case 'refreshList':
       return { ...state, listRefreshTrigger: state.listRefreshTrigger + 1 };
+    case 'setDeleting':
+      return { ...state, deleting: action.deleting };
     default:
       return state;
   }
@@ -74,6 +87,9 @@ const initialHomeState: HomeState = {
   selectedCategory: '',
   missingOnly: false,
   listRefreshTrigger: 0,
+  deleting: false,
+  draft: null,
+  scanOpen: false,
 };
 
 function HomeContent() {
@@ -92,6 +108,9 @@ function HomeContent() {
     selectedCategory,
     missingOnly,
     listRefreshTrigger,
+    deleting,
+    draft,
+    scanOpen,
   } = state;
 
   const { isInstallable, installPWA } = usePWA();
@@ -168,6 +187,11 @@ function HomeContent() {
     handleViewChange('editor');
   };
 
+  const handleAddDraft = (nextDraft: ItemDraft) => {
+    dispatch({ type: 'setDraft', draft: nextDraft });
+    handleViewChange('editor');
+  };
+
   const handleEditItem = (item: LibraryItem) => {
     dispatch({ type: 'setSelectedItem', item });
     handleViewChange('editor', item.id);
@@ -194,15 +218,33 @@ function HomeContent() {
     handleViewChange('list');
   };
 
+  const handleDeleteItem = async () => {
+    if (!selectedItem) return;
+    dispatch({ type: 'setDeleting', deleting: true });
+    try {
+      await deleteItem(selectedItem.id);
+      toaster.success({
+        title: 'Poistettu',
+        description: 'Nimike poistettiin kirjastosta.',
+      });
+      dispatch({ type: 'refreshList' });
+      handleBackToList();
+    } catch {
+      toaster.error({
+        title: 'Virhe',
+        description: 'Nimikkeen poistaminen epäonnistui.',
+      });
+    } finally {
+      dispatch({ type: 'setDeleting', deleting: false });
+    }
+  };
+
   const handleRandom = async () => {
     try {
       const items = await getAllItems();
-      const pool = filterItems(
-        items,
-        '',
-        selectedCategory,
-        false
-      ).filter(item => item.status === 'owned');
+      const pool = filterItems(items, '', selectedCategory, false).filter(
+        item => item.status === 'owned'
+      );
       if (pool.length === 0) {
         toaster.create({
           title: 'Ei arvottavaa',
@@ -221,23 +263,22 @@ function HomeContent() {
   };
 
   return (
-    <Box minH="100vh" bg="gray.50">
+    <Box minH="100vh" bg="#f6f3ee">
       <AppHeader
         onAddItem={handleAddItem}
         onSearch={term => dispatch({ type: 'setSearchTerm', searchTerm: term })}
         searchTerm={searchTerm}
-        onCategoryFilter={category =>
-          dispatch({ type: 'setSelectedCategory', selectedCategory: category })
-        }
-        selectedCategory={selectedCategory}
-        onMissingFilter={value =>
-          dispatch({ type: 'setMissingOnly', missingOnly: value })
-        }
-        missingOnly={missingOnly}
         isInstallable={isInstallable}
         onInstall={installPWA}
         showSearch={viewMode === 'list'}
         onRandom={handleRandom}
+        onScan={() => dispatch({ type: 'setScanOpen', scanOpen: true })}
+      />
+      <BarcodeSearchDialog
+        open={scanOpen}
+        onClose={() => dispatch({ type: 'setScanOpen', scanOpen: false })}
+        onOpenItem={handleViewItem}
+        onAddDraft={handleAddDraft}
       />
       <AnimatePresence mode="wait">
         <m.div
@@ -249,8 +290,11 @@ function HomeContent() {
         >
           {viewMode === 'editor' ? (
             <ItemEditor
-              key={selectedItem?.id ?? 'new'}
+              key={
+                selectedItem?.id ?? (draft ? `draft-${draft.barcode}` : 'new')
+              }
               item={selectedItem}
+              draft={draft}
               onSave={handleSaveItem}
               onCancel={handleCancelEdit}
             />
@@ -259,13 +303,23 @@ function HomeContent() {
               item={selectedItem}
               onEdit={() => handleEditItem(selectedItem)}
               onBack={handleBackToList}
+              onDelete={handleDeleteItem}
+              deleting={deleting}
             />
           ) : (
             <ItemsList
               searchTerm={searchTerm}
               selectedCategory={selectedCategory}
               missingOnly={missingOnly}
-              onEditItem={handleEditItem}
+              onCategoryFilter={category =>
+                dispatch({
+                  type: 'setSelectedCategory',
+                  selectedCategory: category,
+                })
+              }
+              onMissingFilter={value =>
+                dispatch({ type: 'setMissingOnly', missingOnly: value })
+              }
               onViewItem={handleViewItem}
               refreshTrigger={listRefreshTrigger}
             />

@@ -1,4 +1,5 @@
 import type { Enrichment, ItemCategory } from '@/types';
+import { creatorMatches, titleMatches } from './matching';
 
 const USER_AGENT = 'KirjastoPWA/1.0 (https://github.com/Celssi/kirjasto)';
 
@@ -8,45 +9,6 @@ export interface EnrichQuery {
   creator?: string;
   originalTitle?: string;
   year?: number;
-}
-
-function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function tokens(value: string): string[] {
-  return normalize(value)
-    .split(' ')
-    .filter(token => token.length > 1);
-}
-
-function titleMatches(expected: string, candidate: string): boolean {
-  const a = normalize(expected);
-  const b = normalize(candidate);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  if (a.includes(b) || b.includes(a)) return true;
-  const aTokens = tokens(expected);
-  const bTokens = tokens(candidate);
-  if (aTokens.length === 0 || bTokens.length === 0) return false;
-  const bSet = new Set(bTokens);
-  const overlap = aTokens.filter(token => bSet.has(token)).length;
-  return overlap / Math.min(aTokens.length, bTokens.length) >= 0.7;
-}
-
-function creatorMatches(expected: string, candidate: string): boolean {
-  const a = normalize(expected);
-  const b = normalize(candidate);
-  if (!a || !b) return false;
-  if (a === b || a.includes(b) || b.includes(a)) return true;
-  const lastA = a.split(' ').slice(-1)[0];
-  const lastB = b.split(' ').slice(-1)[0];
-  return Boolean(lastA && lastB && lastA === lastB && lastA.length > 2);
 }
 
 function sleep(ms: number): Promise<void> {
@@ -83,7 +45,9 @@ interface OpenLibrarySearch {
   docs?: OpenLibraryDoc[];
 }
 
-async function enrichOpenLibrary(query: EnrichQuery): Promise<Enrichment | null> {
+async function enrichOpenLibrary(
+  query: EnrichQuery
+): Promise<Enrichment | null> {
   const searchTitle = query.originalTitle || query.title;
   const params = new URLSearchParams({
     title: searchTitle,
@@ -99,7 +63,9 @@ async function enrichOpenLibrary(query: EnrichQuery): Promise<Enrichment | null>
   const match = docs.find(doc => {
     const titleOk = titleMatches(searchTitle, doc.title ?? '');
     const creatorOk = query.creator
-      ? (doc.author_name ?? []).some(name => creatorMatches(query.creator!, name))
+      ? (doc.author_name ?? []).some(name =>
+          creatorMatches(query.creator!, name)
+        )
       : true;
     return titleOk && creatorOk;
   });
@@ -129,7 +95,9 @@ interface MusicBrainzSearch {
   releases?: MusicBrainzRelease[];
 }
 
-async function enrichMusicBrainz(query: EnrichQuery): Promise<Enrichment | null> {
+async function enrichMusicBrainz(
+  query: EnrichQuery
+): Promise<Enrichment | null> {
   const terms = [`release:"${query.title.replace(/"/g, '')}"`];
   if (query.creator) {
     terms.push(`artist:"${query.creator.replace(/"/g, '')}"`);

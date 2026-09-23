@@ -10,17 +10,28 @@ import {
   Textarea,
   VStack,
 } from '@chakra-ui/react';
+import { CoverImage } from '@/components/CoverImage';
+import { BarcodeFillButton } from '@/components/BarcodeFillButton';
 import { useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { createItem, updateItem } from '@/lib/firestore';
-import { ITEM_CATEGORIES, type ItemCategory, type ItemStatus, type LibraryItem } from '@/types';
+import {
+  ITEM_CATEGORIES,
+  type BarcodeLookup,
+  type ItemCategory,
+  type ItemDraft,
+  type ItemStatus,
+  type LibraryItem,
+} from '@/types';
 import { CATEGORY_LABELS } from '@/lib/categories';
+import { normalizeBarcode } from '@/lib/matching';
 import { Field } from '@/components/ui/field';
 import { toaster } from '@/components/ui/toaster-instance';
 import type { Enrichment } from '@/types';
 
 interface ItemEditorProps {
   item: LibraryItem | null;
+  draft?: ItemDraft | null;
   onSave: (item?: LibraryItem) => void;
   onCancel: () => void;
 }
@@ -39,28 +50,181 @@ interface FormState {
   description: string;
   notes: string;
   raw: string;
+  barcode: string;
 }
 
-function toForm(item: LibraryItem | null): FormState {
+function toForm(item: LibraryItem | null, draft?: ItemDraft | null): FormState {
+  const source = item ?? draft ?? {};
   return {
-    category: item?.category ?? 'kirja',
-    title: item?.title ?? '',
-    creator: item?.creator ?? '',
-    year: item?.year ? String(item.year) : '',
-    originalTitle: item?.originalTitle ?? '',
+    category: source.category ?? 'kirja',
+    title: source.title ?? '',
+    creator: source.creator ?? '',
+    year: source.year ? String(source.year) : '',
+    originalTitle: source.originalTitle ?? '',
     seriesNumber: item?.seriesNumber ?? '',
     shelfCode: item?.shelfCode ?? '',
     status: item?.status ?? 'owned',
-    coverUrl: item?.coverUrl ?? '',
-    externalUrl: item?.externalUrl ?? '',
-    description: item?.description ?? '',
+    coverUrl: source.coverUrl ?? '',
+    externalUrl: source.externalUrl ?? '',
+    description: source.description ?? '',
     notes: item?.notes ?? '',
     raw: item?.raw ?? '',
+    barcode: source.barcode ?? '',
   };
 }
 
-export default function ItemEditor({ item, onSave, onCancel }: ItemEditorProps) {
-  const [form, setForm] = useState<FormState>(() => toForm(item));
+function mergeLookup(form: FormState, lookup: BarcodeLookup): FormState {
+  const isBlank = !form.title.trim();
+  return {
+    ...form,
+    barcode: lookup.barcode,
+    category: isBlank && lookup.category ? lookup.category : form.category,
+    title: form.title || lookup.title,
+    creator: form.creator || lookup.creator || '',
+    year: form.year || (lookup.year ? String(lookup.year) : ''),
+    originalTitle: form.originalTitle || lookup.originalTitle || '',
+    coverUrl: form.coverUrl || lookup.coverUrl || '',
+    externalUrl: form.externalUrl || lookup.externalUrl || '',
+    description: form.description || lookup.description || '',
+  };
+}
+
+type SetField = <K extends keyof FormState>(
+  key: K,
+  value: FormState[K]
+) => void;
+
+function ItemFormFields({
+  form,
+  setField,
+}: {
+  form: FormState;
+  setField: SetField;
+}) {
+  return (
+    <>
+      <Field label="Kategoria">
+        <select
+          value={form.category}
+          onChange={e => setField('category', e.target.value as ItemCategory)}
+          style={{
+            width: '100%',
+            height: '2.5rem',
+            borderRadius: '0.75rem',
+            border: '1px solid #e8e4dc',
+            padding: '0 0.75rem',
+            background: 'white',
+          }}
+        >
+          {ITEM_CATEGORIES.map(category => (
+            <option key={category} value={category}>
+              {CATEGORY_LABELS[category]}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Nimike">
+        <Input
+          value={form.title}
+          onChange={e => setField('title', e.target.value)}
+        />
+      </Field>
+      <Field label="Tekijä tai artisti">
+        <Input
+          value={form.creator}
+          onChange={e => setField('creator', e.target.value)}
+        />
+      </Field>
+      <HStack gap={4} align="start">
+        <Field label="Vuosi">
+          <Input
+            value={form.year}
+            onChange={e => setField('year', e.target.value)}
+          />
+        </Field>
+        <Field label="Tila">
+          <select
+            value={form.status}
+            onChange={e => setField('status', e.target.value as ItemStatus)}
+            style={{
+              width: '100%',
+              height: '2.5rem',
+              borderRadius: '0.75rem',
+              border: '1px solid #e8e4dc',
+              padding: '0 0.75rem',
+              background: 'white',
+            }}
+          >
+            <option value="owned">Hyllyssä</option>
+            <option value="missing">Puuttuu</option>
+          </select>
+        </Field>
+      </HStack>
+      <Field label="Alkuperäinen nimi">
+        <Input
+          value={form.originalTitle}
+          onChange={e => setField('originalTitle', e.target.value)}
+        />
+      </Field>
+      <HStack gap={4} align="start">
+        <Field label="Sarjanumero">
+          <Input
+            value={form.seriesNumber}
+            onChange={e => setField('seriesNumber', e.target.value)}
+          />
+        </Field>
+        <Field label="Hyllykoodi">
+          <Input
+            value={form.shelfCode}
+            onChange={e => setField('shelfCode', e.target.value)}
+          />
+        </Field>
+      </HStack>
+      <Field label="Viivakoodi (EAN tai ISBN)">
+        <Input
+          value={form.barcode}
+          onChange={e => setField('barcode', e.target.value)}
+          inputMode="numeric"
+          autoComplete="off"
+        />
+      </Field>
+      <Field label="Kansikuva">
+        <Input
+          value={form.coverUrl}
+          onChange={e => setField('coverUrl', e.target.value)}
+        />
+      </Field>
+      <Field label="Linkki">
+        <Input
+          value={form.externalUrl}
+          onChange={e => setField('externalUrl', e.target.value)}
+        />
+      </Field>
+      <Field label="Kuvaus">
+        <Textarea
+          value={form.description}
+          onChange={e => setField('description', e.target.value)}
+          rows={3}
+        />
+      </Field>
+      <Field label="Muistiinpanot">
+        <Textarea
+          value={form.notes}
+          onChange={e => setField('notes', e.target.value)}
+          rows={3}
+        />
+      </Field>
+    </>
+  );
+}
+
+export default function ItemEditor({
+  item,
+  draft,
+  onSave,
+  onCancel,
+}: ItemEditorProps) {
+  const [form, setForm] = useState<FormState>(() => toForm(item, draft));
   const [saving, setSaving] = useState(false);
   const [enriching, setEnriching] = useState(false);
 
@@ -107,7 +271,9 @@ export default function ItemEditor({ item, onSave, onCancel }: ItemEditorProps) 
       setForm(current => ({
         ...current,
         coverUrl: current.coverUrl || data.enrichment?.coverUrl || '',
-        year: current.year || (data.enrichment?.year ? String(data.enrichment.year) : ''),
+        year:
+          current.year ||
+          (data.enrichment?.year ? String(data.enrichment.year) : ''),
         externalUrl: current.externalUrl || data.enrichment?.externalUrl || '',
         description: current.description || data.enrichment?.description || '',
         originalTitle:
@@ -154,6 +320,7 @@ export default function ItemEditor({ item, onSave, onCancel }: ItemEditorProps) 
         externalUrl: form.externalUrl.trim() || undefined,
         description: form.description.trim() || undefined,
         notes: form.notes.trim() || undefined,
+        barcode: normalizeBarcode(form.barcode) || undefined,
         createdBy: item?.createdBy || user.uid,
       };
 
@@ -178,127 +345,69 @@ export default function ItemEditor({ item, onSave, onCancel }: ItemEditorProps) 
   };
 
   return (
-    <Container maxW="3xl" py={6}>
-      <Heading size="lg" mb={6}>
-        {item ? 'Muokkaa nimikettä' : 'Lisää nimike'}
-      </Heading>
-      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="lg" p={5}>
-        <VStack gap={4} align="stretch">
-          <Field label="Kategoria">
-            <select
-              value={form.category}
-              onChange={e => setField('category', e.target.value as ItemCategory)}
-              style={{
-                width: '100%',
-                height: '2.5rem',
-                borderRadius: '0.375rem',
-                border: '1px solid #e2e8f0',
-                padding: '0 0.75rem',
-              }}
-            >
-              {ITEM_CATEGORIES.map(category => (
-                <option key={category} value={category}>
-                  {CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Nimike">
-            <Input
-              value={form.title}
-              onChange={e => setField('title', e.target.value)}
+    <Container maxW="5xl" py={{ base: 4, md: 8 }}>
+      <Button variant="ghost" mb={5} onClick={onCancel} borderRadius="full">
+        Peruuta
+      </Button>
+      <HStack
+        justify="space-between"
+        align="center"
+        mb={6}
+        gap={3}
+        flexWrap="wrap"
+      >
+        <Heading size="lg">
+          {item ? 'Muokkaa nimikettä' : 'Lisää nimike'}
+        </Heading>
+        <BarcodeFillButton
+          currentItemId={item?.id}
+          onBarcode={code => setField('barcode', code)}
+          onLookup={lookup => setForm(current => mergeLookup(current, lookup))}
+        />
+      </HStack>
+      <Box
+        bg="white"
+        borderWidth="1px"
+        borderColor="blackAlpha.50"
+        borderRadius="3xl"
+        p={{ base: 5, md: 8 }}
+        shadow="sm"
+      >
+        <HStack align="start" gap={8} flexWrap="wrap">
+          <Box w={{ base: '140px', md: '180px' }} flexShrink={0}>
+            <CoverImage
+              src={form.coverUrl || undefined}
+              alt={form.title || 'Kansikuva'}
+              category={form.category}
             />
-          </Field>
-          <Field label="Tekijä tai artisti">
-            <Input
-              value={form.creator}
-              onChange={e => setField('creator', e.target.value)}
-            />
-          </Field>
-          <HStack gap={4} align="start">
-            <Field label="Vuosi">
-              <Input
-                value={form.year}
-                onChange={e => setField('year', e.target.value)}
-              />
-            </Field>
-            <Field label="Tila">
-              <select
-                value={form.status}
-                onChange={e => setField('status', e.target.value as ItemStatus)}
-                style={{
-                  width: '100%',
-                  height: '2.5rem',
-                  borderRadius: '0.375rem',
-                  border: '1px solid #e2e8f0',
-                  padding: '0 0.75rem',
-                }}
+          </Box>
+          <VStack gap={4} align="stretch" flex={1} minW="240px">
+            <ItemFormFields form={form} setField={setField} />
+            <HStack gap={3} justify="space-between" flexWrap="wrap">
+              <Button
+                variant="outline"
+                onClick={handleEnrich}
+                loading={enriching}
+                borderRadius="full"
               >
-                <option value="owned">Hyllyssä</option>
-                <option value="missing">Puuttuu</option>
-              </select>
-            </Field>
-          </HStack>
-          <Field label="Alkuperäinen nimi">
-            <Input
-              value={form.originalTitle}
-              onChange={e => setField('originalTitle', e.target.value)}
-            />
-          </Field>
-          <HStack gap={4} align="start">
-            <Field label="Sarjanumero">
-              <Input
-                value={form.seriesNumber}
-                onChange={e => setField('seriesNumber', e.target.value)}
-              />
-            </Field>
-            <Field label="Hyllykoodi">
-              <Input
-                value={form.shelfCode}
-                onChange={e => setField('shelfCode', e.target.value)}
-              />
-            </Field>
-          </HStack>
-          <Field label="Kansikuva">
-            <Input
-              value={form.coverUrl}
-              onChange={e => setField('coverUrl', e.target.value)}
-            />
-          </Field>
-          <Field label="Linkki">
-            <Input
-              value={form.externalUrl}
-              onChange={e => setField('externalUrl', e.target.value)}
-            />
-          </Field>
-          <Field label="Kuvaus">
-            <Textarea
-              value={form.description}
-              onChange={e => setField('description', e.target.value)}
-              rows={3}
-            />
-          </Field>
-          <Field label="Muistiinpanot">
-            <Textarea
-              value={form.notes}
-              onChange={e => setField('notes', e.target.value)}
-              rows={3}
-            />
-          </Field>
-          <HStack gap={3} justify="space-between" flexWrap="wrap">
-            <Button variant="outline" onClick={handleEnrich} loading={enriching}>
-              Täydennä tiedot
-            </Button>
-            <HStack gap={3}>
-              <Button variant="ghost" onClick={onCancel}>
-                Peruuta
+                Täydennä tiedot
               </Button>
-              <Button colorPalette="teal" onClick={handleSave} loading={saving}>
-                Tallenna
-              </Button>
+              <HStack gap={3}>
+                <Button variant="ghost" onClick={onCancel} borderRadius="full">
+                  Peruuta
+                </Button>
+                <Button
+                  colorPalette="teal"
+                  onClick={handleSave}
+                  loading={saving}
+                  borderRadius="full"
+                >
+                  Tallenna
+                </Button>
+              </HStack>
             </HStack>
-          </HStack>
-        </VStack>
+          </VStack>
+        </HStack>
       </Box>
     </Container>
   );

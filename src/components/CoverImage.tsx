@@ -1,51 +1,83 @@
 'use client';
 
-import { Box, Image } from '@chakra-ui/react';
-import { BookOpen } from 'lucide-react';
+import { Box, Image, type BoxProps } from '@chakra-ui/react';
+import { useState } from 'react';
+import {
+  CATEGORY_ASPECT,
+  CATEGORY_PLACEHOLDER,
+  isItemCategory,
+} from '@/lib/categories';
+import { CategoryIcon } from '@/components/CategoryIcon';
 
 interface CoverImageProps {
   src?: string;
   alt: string;
-  size?: 'sm' | 'md' | 'lg';
+  category?: string;
+  ratio?: 'portrait' | 'square';
+  maxW?: BoxProps['maxW'];
+  radius?: string;
+  className?: string;
 }
 
-const SIZES = {
-  sm: { w: '56px', h: '80px' },
-  md: { w: '88px', h: '128px' },
-  lg: { w: '180px', h: '260px' },
-};
+export function CoverImage({
+  src,
+  alt,
+  category,
+  ratio,
+  maxW,
+  radius = 'xl',
+  className,
+}: CoverImageProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-export function CoverImage({ src, alt, size = 'md' }: CoverImageProps) {
-  const dims = SIZES[size];
-
-  if (!src) {
-    return (
-      <Box
-        w={dims.w}
-        h={dims.h}
-        bg="teal.50"
-        color="teal.600"
-        borderRadius="md"
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-        flexShrink={0}
-      >
-        <BookOpen size={size === 'lg' ? 40 : 22} />
-      </Box>
-    );
-  }
+  const resolvedRatio =
+    ratio ??
+    (category && isItemCategory(category)
+      ? CATEGORY_ASPECT[category]
+      : 'portrait');
+  const placeholder =
+    category && isItemCategory(category)
+      ? CATEGORY_PLACEHOLDER[category]
+      : '#0f766e';
+  const aspect = resolvedRatio === 'square' ? '1 / 1' : '2 / 3';
+  const showImage = Boolean(src) && failedSrc !== src;
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      w={dims.w}
-      h={dims.h}
-      objectFit="cover"
-      borderRadius="md"
+    <Box
+      className={className}
+      w="full"
+      maxW={maxW}
+      aspectRatio={aspect}
+      overflow="hidden"
+      borderRadius={radius}
+      bg={placeholder}
+      color="white"
+      position="relative"
       flexShrink={0}
-      bg="gray.100"
-    />
+    >
+      {showImage ? (
+        <Image
+          src={src}
+          alt={alt}
+          w="full"
+          h="full"
+          objectFit="cover"
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedSrc(src ?? null)}
+        />
+      ) : (
+        <Box
+          position="absolute"
+          inset="0"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          opacity={0.92}
+        >
+          <CategoryIcon category={category ?? 'kirja'} size={36} />
+        </Box>
+      )}
+    </Box>
   );
 }

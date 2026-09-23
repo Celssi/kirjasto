@@ -1,9 +1,12 @@
-const CACHE_NAME = 'kirjasto-v2026-09-23T00-00-00-000Z';
+const CACHE_NAME = 'kirjasto-v2026-09-23T12-20-00-457Z';
 const urlsToCache = [
   '/',
   '/manifest.json',
+  '/favicon.ico',
+  '/icon.svg',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
+  '/icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', event => {

@@ -29,6 +29,7 @@ export interface LibraryItem {
   externalUrl?: string;
   description?: string;
   notes?: string;
+  barcode?: string;
   createdBy: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -56,3 +57,26 @@ export interface Enrichment {
   description?: string;
   originalTitle?: string;
 }
+
+export interface BarcodeLookup extends Enrichment {
+  barcode: string;
+  title: string;
+  creator?: string;
+  category?: ItemCategory;
+  source: string;
+}
+
+export type ItemDraft = Partial<
+  Pick<
+    LibraryItem,
+    | 'category'
+    | 'title'
+    | 'creator'
+    | 'year'
+    | 'originalTitle'
+    | 'coverUrl'
+    | 'externalUrl'
+    | 'description'
+    | 'barcode'
+  >
+>;

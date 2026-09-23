@@ -18,6 +18,9 @@
 # production
 /build
 
+# generated at build time from node_modules/zxing-wasm
+/public/wasm/
+
 # misc
 .DS_Store
 gcp-key.json
@@ -38,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Firestore exports
+/exports/

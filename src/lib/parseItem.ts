@@ -16,8 +16,7 @@ export interface ParsedItem {
 
 const DVD_CODE = /\s*\((\d+)\)\s*$/;
 const SERIES_PREFIX = /^(\d{1,3})\.\s+(.*)$/;
-const CHRISTIE_MISSING =
-  /^(.*?)\s*\(([^,]+),\s*(\d{4})(?:,\s*[^)]+)?\)\s*$/;
+const CHRISTIE_MISSING = /^(.*?)\s*\(([^,]+),\s*(\d{4})(?:,\s*[^)]+)?\)\s*$/;
 
 export function parseRawItem(
   raw: string,

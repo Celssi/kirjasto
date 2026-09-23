@@ -5,6 +5,7 @@ import {
   Button,
   Container,
   Heading,
+  Image,
   Text,
   VStack,
 } from '@chakra-ui/react';
@@ -45,21 +46,41 @@ export default function LoginPage() {
   };
 
   return (
-    <Container maxW="md" py={20}>
-      <VStack gap={8} align="center">
-        <Box textAlign="center">
-          <Heading size="2xl" mb={4} color="teal.600">
-            Kirjasto
-          </Heading>
-          <Text fontSize="lg" color="gray.600">
-            Yhteinen kirja-, levy- ja elokuvakirjasto
-          </Text>
-        </Box>
+    <Box
+      minH="100dvh"
+      bg="#f6f3ee"
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      px={4}
+    >
+      <Container maxW="sm">
+        <VStack
+          gap={6}
+          bg="white"
+          borderRadius="3xl"
+          px={{ base: 6, md: 8 }}
+          py={{ base: 10, md: 12 }}
+          shadow="sm"
+          borderWidth="1px"
+          borderColor="blackAlpha.50"
+        >
+          <Image
+            src="/icons/icon-192x192.png"
+            alt=""
+            boxSize="72px"
+            borderRadius="2xl"
+          />
+          <Box textAlign="center">
+            <Heading size="2xl" mb={2}>
+              Kirjasto
+            </Heading>
+            <Text color="gray.600">
+              Yhteinen kirja-, levy- ja elokuvakirjasto
+            </Text>
+          </Box>
 
-        <Box w="full" maxW="sm">
-          {error && (
-            <Alert status="error" mb={4} title={error} borderRadius="md" />
-          )}
+          {error && <Alert status="error" title={error} borderRadius="xl" />}
 
           <Button
             w="full"
@@ -68,21 +89,19 @@ export default function LoginPage() {
             loading={isLoading}
             loadingText="Kirjaudutaan sisään..."
             variant="outline"
-            borderWidth={2}
-            _hover={{
-              bg: 'gray.50',
-              borderColor: 'gray.300',
-            }}
+            borderRadius="full"
+            borderWidth={1}
+            _hover={{ bg: 'gray.50' }}
           >
             <FcGoogle />
             Kirjaudu Google-tilillä
           </Button>
 
-          <Text fontSize="sm" color="gray.500" textAlign="center" mt={4}>
-            Tämä sovellus on saatavilla vain valtuutetuille käyttäjille.
+          <Text fontSize="sm" color="gray.500" textAlign="center">
+            Kirjautuminen on rajattu valtuutetuille käyttäjille.
           </Text>
-        </Box>
-      </VStack>
-    </Container>
+        </VStack>
+      </Container>
+    </Box>
   );
 }

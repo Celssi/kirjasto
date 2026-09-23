@@ -1,0 +1,58 @@
+'use client';
+
+import { Box, Text } from '@chakra-ui/react';
+import type { LibraryItem } from '@/types';
+import { CoverImage } from '@/components/CoverImage';
+
+interface ItemCardProps {
+  item: LibraryItem;
+  onOpen: (item: LibraryItem) => void;
+}
+
+export function ItemCard({ item, onOpen }: ItemCardProps) {
+  return (
+    <Box className="item-card" asChild>
+      <button type="button" onClick={() => onOpen(item)}>
+        <Box className="item-card-cover" position="relative" borderRadius="xl">
+          <CoverImage
+            src={item.coverUrl}
+            alt={item.title}
+            category={item.category}
+            ratio="portrait"
+          />
+          {item.status === 'missing' && (
+            <Box
+              position="absolute"
+              top={2}
+              left={2}
+              bg="orange.500"
+              color="white"
+              fontSize="2xs"
+              fontWeight="semibold"
+              px={2}
+              py={0.5}
+              borderRadius="full"
+              letterSpacing="wide"
+            >
+              Puuttuu
+            </Box>
+          )}
+        </Box>
+        <Text
+          mt={2}
+          fontWeight="medium"
+          fontSize="sm"
+          lineClamp={2}
+          lineHeight="short"
+        >
+          {item.title}
+        </Text>
+        {(item.creator || item.year) && (
+          <Text fontSize="xs" color="gray.500" lineClamp={1} mt={0.5}>
+            {[item.creator, item.year].filter(Boolean).join(' · ')}
+          </Text>
+        )}
+      </button>
+    </Box>
+  );
+}

@@ -24,7 +24,11 @@ export async function POST(request: NextRequest) {
     year?: number;
   };
 
-  if (!payload.title || !payload.category || !isItemCategory(payload.category)) {
+  if (
+    !payload.title ||
+    !payload.category ||
+    !isItemCategory(payload.category)
+  ) {
     return NextResponse.json({ error: 'Puuttuvat kentät' }, { status: 400 });
   }
 

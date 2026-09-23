@@ -1,5 +1,6 @@
 import { Dialog as ChakraDialog, Portal } from '@chakra-ui/react';
 import type { Ref } from 'react';
+import { CloseButton } from './close-button';
 
 interface DialogContentProps extends ChakraDialog.ContentProps {
   portalled?: boolean;
@@ -33,6 +34,24 @@ export function DialogContent({
         </ChakraDialog.Content>
       </ChakraDialog.Positioner>
     </Portal>
+  );
+}
+
+type DialogCloseTriggerProps = ChakraDialog.CloseTriggerProps & {
+  ref?: Ref<HTMLButtonElement>;
+};
+
+export function DialogCloseTrigger({ ref, ...props }: DialogCloseTriggerProps) {
+  return (
+    <ChakraDialog.CloseTrigger
+      position="absolute"
+      top="2"
+      insetEnd="2"
+      {...props}
+      asChild
+    >
+      <CloseButton size="sm" aria-label="Sulje" ref={ref} />
+    </ChakraDialog.CloseTrigger>
   );
 }
 

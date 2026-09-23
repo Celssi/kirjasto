@@ -1,8 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 import ExcelJS from 'exceljs';
-import { applicationDefault, cert, initializeApp } from 'firebase-admin/app';
-import { Firestore, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { Firestore, Timestamp } from 'firebase-admin/firestore';
+import { initAdmin, loadEnv } from './admin';
 import { enrichItem, mergeEnrichment } from '../src/lib/enrich';
 import { importKey, parseRawItem } from '../src/lib/parseItem';
 import type { ItemCategory, ItemStatus } from '../src/types';
@@ -16,22 +15,6 @@ const SHEET_CATEGORIES: Record<string, ItemCategory> = {
   Manga: 'manga',
   Sarjakuvat: 'sarjakuva',
 };
-
-function loadEnv() {
-  const envPath = resolve(process.cwd(), '.env');
-  if (!existsSync(envPath)) return;
-  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim();
-    if (!(key in process.env)) {
-      process.env[key] = value;
-    }
-  }
-}
 
 function cellText(value: ExcelJS.CellValue | undefined): string {
   if (value == null) return '';
@@ -61,7 +44,10 @@ async function readRows(xlsxPath: string): Promise<ParsedRow[]> {
     sheet.eachRow((row, rowNumber) => {
       const raw = cellText(row.getCell(1).value);
       if (!raw) return;
-      if ((category === 'manga' || category === 'sarjakuva') && raw === 'Nimi') {
+      if (
+        (category === 'manga' || category === 'sarjakuva') &&
+        raw === 'Nimi'
+      ) {
         return;
       }
       rows.push({ category, raw, status: 'owned' });
@@ -83,30 +69,6 @@ async function readRows(xlsxPath: string): Promise<ParsedRow[]> {
   return rows;
 }
 
-function initAdmin() {
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  if (!projectId) {
-    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID puuttuu');
-  }
-
-  const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  if (keyPath && existsSync(keyPath)) {
-    initializeApp({
-      credential: cert(keyPath),
-      projectId,
-    });
-  } else {
-    initializeApp({
-      credential: applicationDefault(),
-      projectId,
-    });
-  }
-
-  const db = getFirestore();
-  db.settings({ ignoreUndefinedProperties: true });
-  return db;
-}
-
 async function existingKeys(db: Firestore) {
   const snapshot = await db.collection('items').get();
   const keys = new Set<string>();
@@ -122,8 +84,7 @@ async function existingKeys(db: Firestore) {
 async function main() {
   loadEnv();
   const xlsxPath =
-    process.argv[2] ||
-    '/Users/laurimukkala/Dropbox/levykirjasto.xlsx';
+    process.argv[2] || '/Users/laurimukkala/Dropbox/levykirjasto.xlsx';
   const createdBy = process.argv[3] || 'import';
   const tmdbApiKey = process.env.KIRJASTO_TMDB_API_KEY;
 
@@ -142,7 +103,9 @@ async function main() {
     enriched: 0,
   };
 
-  console.log(`Luettu ${rows.length} riviä. Kannassa jo ${seen.size} nimikettä.`);
+  console.log(
+    `Luettu ${rows.length} riviä. Kannassa jo ${seen.size} nimikettä.`
+  );
 
   for (const [index, row] of rows.entries()) {
     const key = importKey(row);

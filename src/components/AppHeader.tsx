@@ -22,9 +22,9 @@ import {
   Search,
   Plus,
   Shuffle,
+  ScanBarcode,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useColorModeValue } from '@/components/ui/color-mode';
 import {
   DrawerRoot,
   DrawerContent,
@@ -39,55 +39,42 @@ import {
   MenuItem,
 } from '@/components/ui/menu';
 import { Avatar } from '@/components/ui/avatar';
-import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
-import { ITEM_CATEGORIES } from '@/types';
 
 interface AppHeaderProps {
   onAddItem?: () => void;
   onSearch?: (searchTerm: string) => void;
   searchTerm?: string;
-  onCategoryFilter?: (category: string) => void;
-  selectedCategory?: string;
-  onMissingFilter?: (missingOnly: boolean) => void;
-  missingOnly?: boolean;
   isInstallable?: boolean;
   onInstall?: () => void;
   showSearch?: boolean;
   onRandom?: () => void;
+  onScan?: () => void;
 }
 
-interface HeaderSearchFieldsProps {
-  searchTerm: string;
-  selectedCategory: string;
-  missingOnly: boolean;
-  onSearch?: (searchTerm: string) => void;
-  onCategoryFilter?: (category: string) => void;
-  onMissingFilter?: (missingOnly: boolean) => void;
-  layout: 'desktop' | 'mobile';
-}
-
-function HeaderSearchFields({
+function SearchField({
   searchTerm,
-  selectedCategory,
-  missingOnly,
   onSearch,
-  onCategoryFilter,
-  onMissingFilter,
-  layout,
-}: HeaderSearchFieldsProps) {
-  const isDesktop = layout === 'desktop';
-
-  const searchInput = (
+  fullWidth,
+}: {
+  searchTerm: string;
+  onSearch?: (searchTerm: string) => void;
+  fullWidth?: boolean;
+}) {
+  return (
     <Box
       position="relative"
-      flex={isDesktop ? 1 : undefined}
-      w={isDesktop ? undefined : 'full'}
+      flex={fullWidth ? undefined : 1}
+      w={fullWidth ? 'full' : undefined}
     >
       <Input
-        placeholder="Etsi nimikkeitä..."
+        placeholder="Etsi nimikettä, tekijää tai artistia"
         value={searchTerm}
         onChange={e => onSearch?.(e.target.value)}
         pl={10}
+        bg="white"
+        borderRadius="full"
+        borderColor="blackAlpha.100"
+        _focusVisible={{ borderColor: 'teal.500', shadow: 'sm' }}
       />
       <Box
         position="absolute"
@@ -95,56 +82,18 @@ function HeaderSearchFields({
         top="50%"
         transform="translateY(-50%)"
         color="gray.400"
+        pointerEvents="none"
       >
         <Search size={16} />
       </Box>
     </Box>
   );
-
-  const categorySelect = (
-    <CategoryFilterSelect
-      w={isDesktop ? undefined : 'full'}
-      minW={isDesktop ? undefined : 'unset'}
-      value={selectedCategory}
-      onChange={v => onCategoryFilter?.(v)}
-      categories={[...ITEM_CATEGORIES]}
-    />
-  );
-
-  const missingToggle = (
-    <Button
-      size="sm"
-      variant={missingOnly ? 'solid' : 'outline'}
-      colorPalette="orange"
-      onClick={() => onMissingFilter?.(!missingOnly)}
-      w={isDesktop ? undefined : 'full'}
-    >
-      Puuttuvat
-    </Button>
-  );
-
-  if (isDesktop) {
-    return (
-      <HStack gap={4} flex={1} maxW="2xl" mx={8}>
-        {searchInput}
-        {categorySelect}
-        {missingToggle}
-      </HStack>
-    );
-  }
-
-  return (
-    <VStack gap={3} pb={3} w="full">
-      {searchInput}
-      {categorySelect}
-      {missingToggle}
-    </VStack>
-  );
 }
 
-function HeaderDesktopActions({
+function DesktopActions({
   onAddItem,
   onRandom,
+  onScan,
   isInstallable,
   onInstall,
   onSignOut,
@@ -153,6 +102,7 @@ function HeaderDesktopActions({
 }: {
   onAddItem?: () => void;
   onRandom?: () => void;
+  onScan?: () => void;
   isInstallable?: boolean;
   onInstall?: () => void;
   onSignOut: () => Promise<void>;
@@ -160,29 +110,40 @@ function HeaderDesktopActions({
   userPhoto?: string | null;
 }) {
   return (
-    <HStack gap={3}>
-      <Button onClick={onRandom} size="sm" variant="outline">
-        <Shuffle size={16} />
-        Arvo seuraava
-      </Button>
-      <Button onClick={onAddItem} colorPalette="teal" size="sm">
+    <HStack gap={2} flexShrink={0}>
+      <IconButton
+        variant="ghost"
+        aria-label="Skannaa viivakoodi"
+        title="Skannaa viivakoodi"
+        onClick={onScan}
+        borderRadius="full"
+      >
+        <ScanBarcode size={18} />
+      </IconButton>
+      <IconButton
+        variant="ghost"
+        aria-label="Arvo seuraava"
+        onClick={onRandom}
+        borderRadius="full"
+      >
+        <Shuffle size={18} />
+      </IconButton>
+      <Button
+        onClick={onAddItem}
+        colorPalette="teal"
+        size="sm"
+        borderRadius="full"
+      >
         <Plus size={16} />
-        Lisää nimike
+        Lisää
       </Button>
-      {isInstallable && (
-        <Button
-          onClick={onInstall}
-          size="sm"
-          colorPalette="gray"
-          variant="outline"
-        >
-          <Download size={16} />
-          Asenna
-        </Button>
-      )}
       <MenuRoot>
         <MenuTrigger asChild>
-          <IconButton variant="ghost" aria-label="Käyttäjävalikko">
+          <IconButton
+            variant="ghost"
+            aria-label="Käyttäjävalikko"
+            borderRadius="full"
+          >
             <Avatar size="sm" name={userName || ''} src={userPhoto || ''} />
           </IconButton>
         </MenuTrigger>
@@ -190,6 +151,12 @@ function HeaderDesktopActions({
           <MenuItem value="user-info" fontSize="sm">
             {userName}
           </MenuItem>
+          {isInstallable && (
+            <MenuItem value="install" onClick={onInstall} fontSize="sm">
+              <Download size={16} />
+              Asenna sovellus
+            </MenuItem>
+          )}
           <MenuItem value="sign-out" onClick={onSignOut} fontSize="sm">
             <LogOut size={16} />
             Kirjaudu ulos
@@ -200,25 +167,130 @@ function HeaderDesktopActions({
   );
 }
 
+function MobileMenu({
+  isOpen,
+  onClose,
+  onAddItem,
+  onRandom,
+  isInstallable,
+  onInstall,
+  onSignOut,
+  userName,
+  userEmail,
+  userPhoto,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onAddItem?: () => void;
+  onRandom?: () => void;
+  isInstallable?: boolean;
+  onInstall?: () => void;
+  onSignOut: () => Promise<void>;
+  userName?: string | null;
+  userEmail?: string | null;
+  userPhoto?: string | null;
+}) {
+  return (
+    <DrawerRoot
+      open={isOpen}
+      placement="end"
+      onOpenChange={e => !e.open && onClose()}
+    >
+      <DrawerContent>
+        <DrawerCloseTrigger />
+        <DrawerHeader borderBottomWidth="1px">
+          <VStack align="start" gap={2}>
+            <Text fontSize="lg" fontWeight="bold">
+              Valikko
+            </Text>
+            <HStack gap={3}>
+              <Avatar
+                size="sm"
+                name={userName || userEmail || ''}
+                src={userPhoto || ''}
+              />
+              <VStack align="start" gap={0}>
+                <Text fontSize="sm" fontWeight="medium">
+                  {userName || 'Käyttäjä'}
+                </Text>
+                <Text fontSize="xs" color="gray.500">
+                  {userEmail}
+                </Text>
+              </VStack>
+            </HStack>
+          </VStack>
+        </DrawerHeader>
+        <DrawerBody pt={6}>
+          <VStack align="start" gap={3} w="full">
+            <Button
+              onClick={() => {
+                onAddItem?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              colorPalette="teal"
+            >
+              <Plus size={16} />
+              Lisää nimike
+            </Button>
+            <Button
+              onClick={() => {
+                onRandom?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              variant="outline"
+            >
+              <Shuffle size={16} />
+              Arvo seuraava
+            </Button>
+            {isInstallable && (
+              <Button
+                onClick={() => {
+                  onInstall?.();
+                  onClose();
+                }}
+                w="full"
+                justifyContent="flex-start"
+                variant="outline"
+              >
+                <Download size={16} />
+                Asenna sovellus
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              onClick={onSignOut}
+              w="full"
+              justifyContent="flex-start"
+              colorPalette="red"
+              mt={4}
+            >
+              <LogOut size={16} />
+              Kirjaudu ulos
+            </Button>
+          </VStack>
+        </DrawerBody>
+      </DrawerContent>
+    </DrawerRoot>
+  );
+}
+
 export default function AppHeader({
   onAddItem,
   onSearch,
   searchTerm = '',
-  onCategoryFilter,
-  selectedCategory = '',
-  onMissingFilter,
-  missingOnly = false,
   isInstallable,
   onInstall,
   showSearch = true,
   onRandom,
+  onScan,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
-  const bgColor = useColorModeValue('white', 'gray.800');
-  const borderColor = useColorModeValue('gray.200', 'gray.700');
   const { open: isOpen, onOpen, onClose } = useDisclosure();
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const iconSize = useBreakpointValue({ base: 24, md: 20 });
 
   const handleSignOut = async () => {
     try {
@@ -232,43 +304,46 @@ export default function AppHeader({
   return (
     <>
       <Box
-        bg={bgColor}
-        borderBottom="1px"
-        borderColor={borderColor}
+        bg="rgba(246, 243, 238, 0.86)"
+        backdropFilter="blur(18px)"
+        borderBottom="1px solid"
+        borderColor="blackAlpha.100"
         position="sticky"
         top={0}
         zIndex={100}
       >
-        <Container maxW="6xl">
-          <Flex align="center" justify="space-between" py={{ base: 3, md: 4 }}>
-            <HStack gap={3}>
+        <Container maxW="7xl">
+          <Flex
+            align="center"
+            justify="space-between"
+            gap={3}
+            py={{ base: 3, md: 3.5 }}
+          >
+            <HStack gap={3} flexShrink={0}>
               <Image
                 src="/icons/icon-192x192.png"
-                alt="Kirjasto-logo"
-                boxSize={{ base: '32px', md: '40px' }}
-                borderRadius="full"
+                alt=""
+                boxSize={{ base: '34px', md: '38px' }}
+                borderRadius="lg"
               />
-              <Heading size={{ base: 'md', md: 'lg' }} color="teal.600">
+              <Heading
+                size={{ base: 'md', md: 'lg' }}
+                fontWeight="semibold"
+                color="gray.900"
+              >
                 Kirjasto
               </Heading>
             </HStack>
 
             {!isMobile && showSearch && (
-              <HeaderSearchFields
-                layout="desktop"
-                searchTerm={searchTerm}
-                selectedCategory={selectedCategory}
-                missingOnly={missingOnly}
-                onSearch={onSearch}
-                onCategoryFilter={onCategoryFilter}
-                onMissingFilter={onMissingFilter}
-              />
+              <SearchField searchTerm={searchTerm} onSearch={onSearch} />
             )}
 
             {!isMobile && (
-              <HeaderDesktopActions
+              <DesktopActions
                 onAddItem={onAddItem}
                 onRandom={onRandom}
+                onScan={onScan}
                 isInstallable={isInstallable}
                 onInstall={onInstall}
                 onSignOut={handleSignOut}
@@ -278,122 +353,59 @@ export default function AppHeader({
             )}
 
             {isMobile && (
-              <IconButton
-                onClick={onOpen}
-                variant="ghost"
-                aria-label="Avaa valikko"
-                size={{ base: 'md', md: 'sm' }}
-                minH={{ base: '40px', md: 'auto' }}
-                minW={{ base: '40px', md: 'auto' }}
-              >
-                <MenuIcon size={iconSize} />
-              </IconButton>
+              <HStack gap={1}>
+                <IconButton
+                  variant="ghost"
+                  aria-label="Skannaa viivakoodi"
+                  onClick={onScan}
+                  borderRadius="full"
+                >
+                  <ScanBarcode size={20} />
+                </IconButton>
+                <IconButton
+                  variant="ghost"
+                  aria-label="Lisää nimike"
+                  onClick={onAddItem}
+                  borderRadius="full"
+                >
+                  <Plus size={20} />
+                </IconButton>
+                <IconButton
+                  onClick={onOpen}
+                  variant="ghost"
+                  aria-label="Avaa valikko"
+                  borderRadius="full"
+                >
+                  <MenuIcon size={20} />
+                </IconButton>
+              </HStack>
             )}
           </Flex>
 
           {isMobile && showSearch && (
-            <HeaderSearchFields
-              layout="mobile"
-              searchTerm={searchTerm}
-              selectedCategory={selectedCategory}
-              missingOnly={missingOnly}
-              onSearch={onSearch}
-              onCategoryFilter={onCategoryFilter}
-              onMissingFilter={onMissingFilter}
-            />
+            <Box pb={3}>
+              <SearchField
+                searchTerm={searchTerm}
+                onSearch={onSearch}
+                fullWidth
+              />
+            </Box>
           )}
         </Container>
       </Box>
 
-      <DrawerRoot
-        open={isOpen}
-        placement="end"
-        onOpenChange={e => !e.open && onClose()}
-      >
-        <DrawerContent>
-          <DrawerCloseTrigger />
-          <DrawerHeader borderBottomWidth="1px">
-            <VStack align="start" gap={2}>
-              <Text fontSize="lg" fontWeight="bold">
-                Valikko
-              </Text>
-              <HStack gap={3}>
-                <Avatar
-                  size="sm"
-                  name={user?.displayName || user?.email || ''}
-                  src={user?.photoURL || ''}
-                />
-                <VStack align="start" gap={0}>
-                  <Text fontSize="sm" fontWeight="medium">
-                    {user?.displayName || 'Käyttäjä'}
-                  </Text>
-                  <Text fontSize="xs" color="gray.500">
-                    {user?.email}
-                  </Text>
-                </VStack>
-              </HStack>
-            </VStack>
-          </DrawerHeader>
-          <DrawerBody pt={6}>
-            <VStack align="start" gap={4} w="full">
-              <Button
-                onClick={() => {
-                  onAddItem?.();
-                  onClose();
-                }}
-                w="full"
-                justifyContent="flex-start"
-                size="md"
-                colorPalette="teal"
-              >
-                <Plus size={16} />
-                Lisää nimike
-              </Button>
-              <Button
-                onClick={() => {
-                  onRandom?.();
-                  onClose();
-                }}
-                w="full"
-                justifyContent="flex-start"
-                size="md"
-                variant="outline"
-              >
-                <Shuffle size={16} />
-                Arvo seuraava
-              </Button>
-              {isInstallable && (
-                <Button
-                  onClick={() => {
-                    onInstall?.();
-                    onClose();
-                  }}
-                  w="full"
-                  justifyContent="flex-start"
-                  size="md"
-                  variant="outline"
-                >
-                  <Download size={16} />
-                  Asenna sovellus
-                </Button>
-              )}
-              <Box borderTop="1px" borderColor="gray.200" w="full" pt={4} mt={6}>
-                <Button
-                  variant="ghost"
-                  onClick={handleSignOut}
-                  w="full"
-                  justifyContent="flex-start"
-                  size="md"
-                  colorPalette="red"
-                >
-                  <LogOut size={16} />
-                  Kirjaudu ulos
-                </Button>
-              </Box>
-            </VStack>
-          </DrawerBody>
-        </DrawerContent>
-      </DrawerRoot>
+      <MobileMenu
+        isOpen={isOpen}
+        onClose={onClose}
+        onAddItem={onAddItem}
+        onRandom={onRandom}
+        isInstallable={isInstallable}
+        onInstall={onInstall}
+        onSignOut={handleSignOut}
+        userName={user?.displayName}
+        userEmail={user?.email}
+        userPhoto={user?.photoURL}
+      />
     </>
   );
 }

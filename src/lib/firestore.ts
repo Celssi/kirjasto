@@ -10,6 +10,7 @@ import {
   orderBy,
   Timestamp,
   setDoc,
+  deleteField,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type {
@@ -33,7 +34,9 @@ function optionalString(value: unknown): string | undefined {
 }
 
 function optionalNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 export function normalizeItem(
@@ -60,6 +63,7 @@ export function normalizeItem(
     externalUrl: optionalString(data.externalUrl),
     description: optionalString(data.description),
     notes: optionalString(data.notes),
+    barcode: optionalString(data.barcode),
     createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
     createdAt: (data.createdAt as Timestamp) ?? Timestamp.now(),
     updatedAt: (data.updatedAt as Timestamp) ?? Timestamp.now(),
@@ -105,8 +109,11 @@ export const createItem = async (
   itemData: Omit<LibraryItem, 'id' | 'createdAt' | 'updatedAt'>
 ) => {
   const now = Timestamp.now();
+  const fields = Object.fromEntries(
+    Object.entries(itemData).filter(([, value]) => value !== undefined)
+  );
   const docRef = await addDoc(collection(db, 'items'), {
-    ...itemData,
+    ...fields,
     createdAt: now,
     updatedAt: now,
   });
@@ -118,8 +125,14 @@ export const updateItem = async (
   updates: Partial<LibraryItem>
 ) => {
   const itemRef = doc(db, 'items', itemId);
+  const fields = Object.fromEntries(
+    Object.entries(updates).map(([key, value]) => [
+      key,
+      value === undefined ? deleteField() : value,
+    ])
+  );
   await updateDoc(itemRef, {
-    ...updates,
+    ...fields,
     updatedAt: Timestamp.now(),
   });
 };
@@ -161,11 +174,16 @@ export function filterItems(
     if (selectedCategory && item.category !== selectedCategory) return false;
     if (missingOnly && item.status !== 'missing') return false;
     if (!term) return true;
-    return (
-      item.title.toLowerCase().includes(term) ||
-      (item.creator ?? '').toLowerCase().includes(term) ||
-      (item.originalTitle ?? '').toLowerCase().includes(term) ||
-      item.raw.toLowerCase().includes(term)
-    );
+    const haystack = [
+      item.title,
+      item.creator,
+      item.originalTitle,
+      item.shelfCode,
+      item.barcode,
+      item.raw,
+    ]
+      .join('\n')
+      .toLowerCase();
+    return haystack.includes(term);
   });
 }

@@ -7,7 +7,10 @@ export async function requireAllowedUser(request: NextRequest) {
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) {
     return {
-      error: NextResponse.json({ error: 'Kirjautuminen puuttuu' }, { status: 401 }),
+      error: NextResponse.json(
+        { error: 'Kirjautuminen puuttuu' },
+        { status: 401 }
+      ),
     };
   }
 
@@ -16,13 +19,19 @@ export async function requireAllowedUser(request: NextRequest) {
     const email = decoded.email ?? '';
     if (!email || !ALLOWED_EMAILS.includes(email)) {
       return {
-        error: NextResponse.json({ error: 'Ei käyttöoikeutta' }, { status: 403 }),
+        error: NextResponse.json(
+          { error: 'Ei käyttöoikeutta' },
+          { status: 403 }
+        ),
       };
     }
     return { uid: decoded.uid, email };
   } catch {
     return {
-      error: NextResponse.json({ error: 'Virheellinen istunto' }, { status: 401 }),
+      error: NextResponse.json(
+        { error: 'Virheellinen istunto' },
+        { status: 401 }
+      ),
     };
   }
 }

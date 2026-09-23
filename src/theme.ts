@@ -9,15 +9,15 @@ export const system = createSystem(defaultConfig, {
       },
       colors: {
         bg: {
-          canvas: { value: '#ffffff' },
+          canvas: { value: '#f6f3ee' },
         },
       },
     },
     semanticTokens: {
       colors: {
         bg: {
-          DEFAULT: { value: '#ffffff' },
-          subtle: { value: '#f7fafc' },
+          DEFAULT: { value: '#f6f3ee' },
+          subtle: { value: '#f6f3ee' },
         },
       },
     },
