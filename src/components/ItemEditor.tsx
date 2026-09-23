@@ -12,6 +12,7 @@ import {
 } from '@chakra-ui/react';
 import { CoverImage } from '@/components/CoverImage';
 import { BarcodeFillButton } from '@/components/BarcodeFillButton';
+import { CreatorInput } from '@/components/CreatorInput';
 import { useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { createItem, updateItem } from '@/lib/firestore';
@@ -130,9 +131,10 @@ function ItemFormFields({
         />
       </Field>
       <Field label="Tekijä tai artisti">
-        <Input
+        <CreatorInput
           value={form.creator}
-          onChange={e => setField('creator', e.target.value)}
+          category={form.category}
+          onChange={value => setField('creator', value)}
         />
       </Field>
       <HStack gap={4} align="start">

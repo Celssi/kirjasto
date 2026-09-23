@@ -1,4 +1,34 @@
-import type { LibraryItem } from '@/types';
+import type { ItemCategory, LibraryItem } from '@/types';
+
+interface CreatorStats {
+  name: string;
+  total: number;
+  inCategory: number;
+}
+
+export function creatorSuggestions(
+  items: LibraryItem[],
+  category: ItemCategory
+): string[] {
+  const byKey = new Map<string, CreatorStats>();
+  for (const item of items) {
+    const name = item.creator?.trim();
+    if (!name) continue;
+    const key = name.toLocaleLowerCase('fi');
+    const stats = byKey.get(key) ?? { name, total: 0, inCategory: 0 };
+    stats.total += 1;
+    if (item.category === category) stats.inCategory += 1;
+    byKey.set(key, stats);
+  }
+  return [...byKey.values()]
+    .sort(
+      (a, b) =>
+        b.inCategory - a.inCategory ||
+        b.total - a.total ||
+        a.name.localeCompare(b.name, 'fi')
+    )
+    .map(stats => stats.name);
+}
 
 export function normalizeText(value: string): string {
   return value
