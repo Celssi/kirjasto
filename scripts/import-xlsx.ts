@@ -110,7 +110,7 @@ function initAdmin() {
 async function existingKeys(db: Firestore) {
   const snapshot = await db.collection('items').get();
   const keys = new Set<string>();
-  snapshot.forEach(doc => {
+  snapshot.forEach((doc: { data: () => Record<string, unknown> }) => {
     const data = doc.data();
     if (data.category && data.raw) {
       keys.add(importKey({ category: data.category, raw: data.raw }));
