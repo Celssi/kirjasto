@@ -3,16 +3,45 @@
 import { Box, Text } from '@chakra-ui/react';
 import type { LibraryItem } from '@/types';
 import { CoverImage } from '@/components/CoverImage';
+import { SelectMark } from '@/components/SelectMark';
+import { usePressSelect } from '@/hooks/usePressSelect';
 
 interface ItemCardProps {
   item: LibraryItem;
+  selecting?: boolean;
+  selected?: boolean;
   onOpen: (item: LibraryItem) => void;
+  onToggle?: (id: string) => void;
+  onStartSelect?: (id: string) => void;
 }
 
-export function ItemCard({ item, onOpen }: ItemCardProps) {
+export function ItemCard({
+  item,
+  selecting = false,
+  selected = false,
+  onOpen,
+  onToggle,
+  onStartSelect,
+}: ItemCardProps) {
+  const press = usePressSelect({
+    selecting,
+    onOpen: () => onOpen(item),
+    onToggle: () => onToggle?.(item.id),
+    onStartSelect: () => onStartSelect?.(item.id),
+  });
+
   return (
-    <Box className="item-card" asChild>
-      <button type="button" onClick={() => onOpen(item)}>
+    <Box
+      className={[
+        'item-card',
+        selecting && 'is-selecting',
+        selected && 'is-selected',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      asChild
+    >
+      <button type="button" {...press}>
         <Box className="item-card-cover" position="relative" borderRadius="xl">
           <CoverImage
             src={item.coverUrl}
@@ -37,6 +66,7 @@ export function ItemCard({ item, onOpen }: ItemCardProps) {
               Puuttuu
             </Box>
           )}
+          {selecting && <SelectMark selected={selected} overlay />}
         </Box>
         <Text
           mt={2}

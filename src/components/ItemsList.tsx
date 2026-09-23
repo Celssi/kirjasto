@@ -11,16 +11,18 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useMemo, useReducer, useRef } from 'react';
 import type { LibraryItem } from '@/types';
-import { filterItems, getAllItems } from '@/lib/firestore';
+import { deleteItems, filterItems, getAllItems } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { CategoryRail } from '@/components/CategoryRail';
 import { CatalogLayoutToggle } from '@/components/CatalogLayoutToggle';
 import { ItemCard } from '@/components/ItemCard';
 import { ItemRow } from '@/components/ItemRow';
+import { SelectionBar } from '@/components/SelectionBar';
 import { CATEGORY_LABELS } from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
 import { ITEM_CATEGORIES } from '@/types';
 import { useCatalogLayout } from '@/hooks/useCatalogLayout';
+import { useCatalogSelection } from '@/hooks/useCatalogSelection';
 
 const PAGE_SIZE = 60;
 
@@ -78,6 +80,8 @@ export default function ItemsList({
   const { items, loading, visibleCount } = state;
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useCatalogLayout();
+  const selection = useCatalogSelection();
+  const { prune } = selection;
 
   useEffect(() => {
     let cancelled = false;
@@ -109,6 +113,10 @@ export default function ItemsList({
   useEffect(() => {
     dispatch({ type: 'resetVisible' });
   }, [searchTerm, selectedCategory, missingOnly]);
+
+  useEffect(() => {
+    prune(items.map(item => item.id));
+  }, [items, prune]);
 
   const visible = useMemo(
     () => filterItems(items, searchTerm, selectedCategory, missingOnly),
@@ -150,6 +158,36 @@ export default function ItemsList({
     return () => observer.disconnect();
   }, [shown.length, visible.length, visibleCount]);
 
+  const handleBulkDelete = async () => {
+    const toDelete = [...selection.ids];
+    if (toDelete.length === 0) return;
+    selection.setDeleting(true);
+    try {
+      await deleteItems(toDelete);
+      const removed = new Set(toDelete);
+      dispatch({
+        type: 'setItems',
+        items: items.filter(item => !removed.has(item.id)),
+      });
+      toaster.success({
+        title: 'Poistettu',
+        description:
+          toDelete.length === 1
+            ? 'Nimike poistettiin kirjastosta.'
+            : `${toDelete.length} nimikettä poistettiin kirjastosta.`,
+      });
+      selection.clear();
+    } catch (error) {
+      console.error('Error deleting items:', error);
+      toaster.error({
+        title: 'Virhe',
+        description: 'Nimikkeiden poistaminen epäonnistui.',
+      });
+    } finally {
+      selection.setDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <Center py={24}>
@@ -167,7 +205,11 @@ export default function ItemsList({
         : `${visible.length} nimikettä`;
 
   return (
-    <Container maxW="7xl" py={{ base: 4, md: 6 }}>
+    <Container
+      maxW="7xl"
+      pt={{ base: 4, md: 6 }}
+      pb={selection.active ? { base: 24, md: 28 } : { base: 4, md: 6 }}
+    >
       <CategoryRail
         counts={counts}
         total={items.length}
@@ -215,7 +257,11 @@ export default function ItemsList({
                 <ItemRow
                   key={item.id}
                   item={item}
+                  selecting={selection.active}
+                  selected={selection.ids.has(item.id)}
                   onOpen={next => onViewItem?.(next)}
+                  onToggle={selection.toggle}
+                  onStartSelect={selection.start}
                 />
               ))}
             </Box>
@@ -228,13 +274,27 @@ export default function ItemsList({
                 <ItemCard
                   key={item.id}
                   item={item}
+                  selecting={selection.active}
+                  selected={selection.ids.has(item.id)}
                   onOpen={next => onViewItem?.(next)}
+                  onToggle={selection.toggle}
+                  onStartSelect={selection.start}
                 />
               ))}
             </SimpleGrid>
           )}
           <Box ref={sentinelRef} h="1px" />
         </>
+      )}
+      {selection.active && (
+        <SelectionBar
+          count={selection.ids.size}
+          deleting={selection.deleting}
+          confirmOpen={selection.confirmOpen}
+          onConfirmOpenChange={selection.setConfirmOpen}
+          onClear={selection.clear}
+          onDelete={handleBulkDelete}
+        />
       )}
     </Container>
   );

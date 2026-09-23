@@ -110,6 +110,10 @@ a {
   text-align: left;
   cursor: pointer;
   border-radius: 0.75rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 .item-card:focus-visible {
@@ -129,6 +133,16 @@ a {
   box-shadow: 0 12px 28px rgba(15, 118, 110, 0.14);
 }
 
+.item-card.is-selecting:hover .item-card-cover,
+.item-card.is-selecting:focus-visible .item-card-cover {
+  transform: none;
+  box-shadow: none;
+}
+
+.item-card.is-selected .item-card-cover {
+  box-shadow: 0 0 0 3px #0f766e;
+}
+
 .item-row {
   content-visibility: auto;
   contain-intrinsic-size: 0 68px;
@@ -144,6 +158,10 @@ a {
   background: transparent;
   text-align: left;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 .item-row:last-child {
@@ -152,6 +170,10 @@ a {
 
 .item-row:hover {
   background: rgba(15, 118, 110, 0.05);
+}
+
+.item-row.is-selected {
+  background: rgba(15, 118, 110, 0.08);
 }
 
 .item-row:focus-visible {

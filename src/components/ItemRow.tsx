@@ -4,10 +4,16 @@ import { Box, Text } from '@chakra-ui/react';
 import type { LibraryItem } from '@/types';
 import { CATEGORY_SHORT, isItemCategory } from '@/lib/categories';
 import { CoverImage } from '@/components/CoverImage';
+import { SelectMark } from '@/components/SelectMark';
+import { usePressSelect } from '@/hooks/usePressSelect';
 
 interface ItemRowProps {
   item: LibraryItem;
+  selecting?: boolean;
+  selected?: boolean;
   onOpen: (item: LibraryItem) => void;
+  onToggle?: (id: string) => void;
+  onStartSelect?: (id: string) => void;
 }
 
 function itemMeta(item: LibraryItem): string {
@@ -16,15 +22,34 @@ function itemMeta(item: LibraryItem): string {
     .join(' · ');
 }
 
-export function ItemRow({ item, onOpen }: ItemRowProps) {
+export function ItemRow({
+  item,
+  selecting = false,
+  selected = false,
+  onOpen,
+  onToggle,
+  onStartSelect,
+}: ItemRowProps) {
   const meta = itemMeta(item);
   const category = isItemCategory(item.category)
     ? CATEGORY_SHORT[item.category]
     : item.category;
+  const press = usePressSelect({
+    selecting,
+    onOpen: () => onOpen(item),
+    onToggle: () => onToggle?.(item.id),
+    onStartSelect: () => onStartSelect?.(item.id),
+  });
 
   return (
-    <Box className="item-row" asChild>
-      <button type="button" onClick={() => onOpen(item)}>
+    <Box
+      className={['item-row', selected && 'is-selected']
+        .filter(Boolean)
+        .join(' ')}
+      asChild
+    >
+      <button type="button" {...press}>
+        {selecting && <SelectMark selected={selected} />}
         <CoverImage
           src={item.coverUrl}
           alt={item.title}

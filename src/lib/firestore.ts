@@ -11,6 +11,7 @@ import {
   Timestamp,
   setDoc,
   deleteField,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import type {
@@ -141,6 +142,19 @@ export const deleteItem = async (itemId: string) => {
   const itemRef = doc(db, 'items', itemId);
   await deleteDoc(itemRef);
 };
+
+const DELETE_BATCH_SIZE = 400;
+
+export async function deleteItems(itemIds: string[]) {
+  const unique = [...new Set(itemIds.filter(Boolean))];
+  for (let index = 0; index < unique.length; index += DELETE_BATCH_SIZE) {
+    const batch = writeBatch(db);
+    for (const id of unique.slice(index, index + DELETE_BATCH_SIZE)) {
+      batch.delete(doc(db, 'items', id));
+    }
+    await batch.commit();
+  }
+}
 
 export const getItem = async (itemId: string): Promise<LibraryItem | null> => {
   const itemRef = doc(db, 'items', itemId);
