@@ -25,6 +25,7 @@ export interface LibraryItem {
   originalTitle?: string;
   status: ItemStatus;
   coverUrl?: string;
+  coverSourceUrl?: string;
   year?: number;
   externalUrl?: string;
   description?: string;

@@ -60,6 +60,7 @@ export function normalizeItem(
     originalTitle: optionalString(data.originalTitle),
     status,
     coverUrl: optionalString(data.coverUrl),
+    coverSourceUrl: optionalString(data.coverSourceUrl),
     year: optionalNumber(data.year),
     externalUrl: optionalString(data.externalUrl),
     description: optionalString(data.description),

@@ -16,6 +16,7 @@ import { CreatorInput } from '@/components/CreatorInput';
 import { useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { createItem, updateItem } from '@/lib/firestore';
+import { storeCover } from '@/lib/coverClient';
 import {
   ITEM_CATEGORIES,
   type BarcodeLookup,
@@ -308,6 +309,17 @@ export default function ItemEditor({
 
     setSaving(true);
     try {
+      const coverInput = form.coverUrl.trim();
+      let coverUrl = coverInput || undefined;
+      let coverSourceUrl = item?.coverSourceUrl;
+      if (!coverInput) {
+        coverSourceUrl = undefined;
+      } else if (coverInput !== item?.coverUrl) {
+        const stored = await storeCover(coverInput);
+        coverUrl = stored?.coverUrl ?? coverInput;
+        coverSourceUrl = stored?.sourceUrl;
+      }
+
       const payload = {
         category: form.category,
         raw: form.raw.trim() || form.title.trim(),
@@ -317,7 +329,8 @@ export default function ItemEditor({
         shelfCode: form.shelfCode.trim() || undefined,
         originalTitle: form.originalTitle.trim() || undefined,
         status: form.status,
-        coverUrl: form.coverUrl.trim() || undefined,
+        coverUrl,
+        coverSourceUrl,
         year: form.year ? Number(form.year) : undefined,
         externalUrl: form.externalUrl.trim() || undefined,
         description: form.description.trim() || undefined,

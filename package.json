@@ -16,6 +16,7 @@
     "import": "tsx scripts/import-xlsx.ts",
     "export:json": "tsx scripts/export-json.ts",
     "import:json": "tsx scripts/import-json.ts",
+    "mirror:covers": "tsx scripts/mirror-covers.ts",
     "doctor": "react-doctor"
   },
   "dependencies": {
