@@ -3,6 +3,7 @@
 import {
   Box,
   Container,
+  Flex,
   SimpleGrid,
   Text,
   Center,
@@ -13,10 +14,13 @@ import type { LibraryItem } from '@/types';
 import { filterItems, getAllItems } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { CategoryRail } from '@/components/CategoryRail';
+import { CatalogLayoutToggle } from '@/components/CatalogLayoutToggle';
 import { ItemCard } from '@/components/ItemCard';
+import { ItemRow } from '@/components/ItemRow';
 import { CATEGORY_LABELS } from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
 import { ITEM_CATEGORIES } from '@/types';
+import { useCatalogLayout } from '@/hooks/useCatalogLayout';
 
 const PAGE_SIZE = 60;
 
@@ -73,6 +77,7 @@ export default function ItemsList({
   });
   const { items, loading, visibleCount } = state;
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useCatalogLayout();
 
   useEffect(() => {
     let cancelled = false;
@@ -173,9 +178,12 @@ export default function ItemsList({
         onToggleMissing={value => onMissingFilter?.(value)}
       />
 
-      <Text fontSize="sm" color="gray.500" mb={4}>
-        {heading}
-      </Text>
+      <Flex align="center" justify="space-between" gap={3} mb={4}>
+        <Text fontSize="sm" color="gray.500">
+          {heading}
+        </Text>
+        <CatalogLayoutToggle layout={layout} onChange={setLayout} />
+      </Flex>
 
       {visible.length === 0 ? (
         <Box
@@ -195,18 +203,36 @@ export default function ItemsList({
         </Box>
       ) : (
         <>
-          <SimpleGrid
-            columns={{ base: 2, sm: 3, md: 4, lg: 5, xl: 6 }}
-            gap={{ base: 3, md: 5 }}
-          >
-            {shown.map(item => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                onOpen={item => onViewItem?.(item)}
-              />
-            ))}
-          </SimpleGrid>
+          {layout === 'rows' ? (
+            <Box
+              bg="white"
+              borderRadius="2xl"
+              overflow="hidden"
+              borderWidth="1px"
+              borderColor="blackAlpha.100"
+            >
+              {shown.map(item => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  onOpen={next => onViewItem?.(next)}
+                />
+              ))}
+            </Box>
+          ) : (
+            <SimpleGrid
+              columns={{ base: 2, sm: 3, md: 4, lg: 5, xl: 6 }}
+              gap={{ base: 3, md: 5 }}
+            >
+              {shown.map(item => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  onOpen={next => onViewItem?.(next)}
+                />
+              ))}
+            </SimpleGrid>
+          )}
           <Box ref={sentinelRef} h="1px" />
         </>
       )}

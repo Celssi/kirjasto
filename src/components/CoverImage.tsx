@@ -14,6 +14,8 @@ interface CoverImageProps {
   alt: string;
   category?: string;
   ratio?: 'portrait' | 'square';
+  w?: BoxProps['w'];
+  h?: BoxProps['h'];
   maxW?: BoxProps['maxW'];
   radius?: string;
   className?: string;
@@ -24,6 +26,8 @@ export function CoverImage({
   alt,
   category,
   ratio,
+  w,
+  h,
   maxW,
   radius = 'xl',
   className,
@@ -45,9 +49,10 @@ export function CoverImage({
   return (
     <Box
       className={className}
-      w="full"
+      w={w ?? 'full'}
+      h={h}
       maxW={maxW}
-      aspectRatio={aspect}
+      aspectRatio={h ? undefined : aspect}
       overflow="hidden"
       borderRadius={radius}
       bg={placeholder}
@@ -75,7 +80,7 @@ export function CoverImage({
           justifyContent="center"
           opacity={0.92}
         >
-          <CategoryIcon category={category ?? 'kirja'} size={36} />
+          <CategoryIcon category={category ?? 'kirja'} size={h ? 18 : 36} />
         </Box>
       )}
     </Box>
