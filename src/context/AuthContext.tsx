@@ -1,0 +1,105 @@
+'use client';
+
+import {
+  createContext,
+  use,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from 'react';
+import {
+  type User,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+} from 'firebase/auth';
+import { auth, googleProvider, ALLOWED_EMAILS } from '@/lib/firebase';
+import { createUser } from '@/lib/firestore';
+
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  signInWithGoogle: () => Promise<void>;
+  signOut: () => Promise<void>;
+  isAllowedUser: (email: string | null) => boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+async function signOut() {
+  try {
+    await firebaseSignOut(auth);
+  } catch (error) {
+    console.error('Error signing out:', error);
+    throw error;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const isAllowedUser = useCallback((email: string | null): boolean => {
+    return email ? ALLOWED_EMAILS.includes(email) : false;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async firebaseUser => {
+      if (firebaseUser && isAllowedUser(firebaseUser.email)) {
+        try {
+          await createUser({
+            email: firebaseUser.email!,
+            displayName: firebaseUser.displayName || '',
+            photoURL: firebaseUser.photoURL,
+          });
+        } catch (error) {
+          console.error('Error creating/updating user:', error);
+        }
+      }
+      setUser(firebaseUser);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [isAllowedUser]);
+
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const userEmail = result.user.email;
+
+      if (!isAllowedUser(userEmail)) {
+        await firebaseSignOut(auth);
+        throw new Error(
+          'Pääsy estetty. Tämä sovellus on saatavilla vain valtuutetuille käyttäjille.'
+        );
+      }
+    } catch (error) {
+      console.error('Error signing in with Google:', error);
+      throw error;
+    }
+  }, [isAllowedUser]);
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      signInWithGoogle,
+      signOut,
+      isAllowedUser,
+    }),
+    [user, loading, signInWithGoogle, isAllowedUser]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = use(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
