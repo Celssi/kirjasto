@@ -44,8 +44,8 @@ function creatorMatches(expected: string, candidate: string): boolean {
   const b = normalize(candidate);
   if (!a || !b) return false;
   if (a === b || a.includes(b) || b.includes(a)) return true;
-  const lastA = a.split(' ').at(-1);
-  const lastB = b.split(' ').at(-1);
+  const lastA = a.split(' ').slice(-1)[0];
+  const lastB = b.split(' ').slice(-1)[0];
   return Boolean(lastA && lastB && lastA === lastB && lastA.length > 2);
 }
 
