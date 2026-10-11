@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kirjasto-v2026-10-11T15-31-01-685Z';
+const CACHE_NAME = 'kirjasto-v2026-10-11T15-43-53-015Z';
 const urlsToCache = [
   '/',
   '/manifest.json',
