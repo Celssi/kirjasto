@@ -4,6 +4,7 @@ import './globals.css';
 import { Provider } from '@/components/ui/provider';
 import { Toaster } from '@/components/ui/toaster';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { PwaUpdater } from '@/components/PwaUpdater';
 import { AuthProvider } from '@/context/AuthContext';
 
 const geistSans = Geist({
@@ -96,6 +97,7 @@ export default function RootLayout({
     <html lang="fi" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Provider>
+          <PwaUpdater />
           <ErrorBoundary>
             <AuthProvider>{children}</AuthProvider>
             <Toaster />

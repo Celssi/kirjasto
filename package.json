@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/copy-zxing-wasm.js && next dev --turbopack",
     "build": "node scripts/copy-zxing-wasm.js && node scripts/update-cache-version.js kirjasto && next build --turbopack",
-    "build:docker": "node scripts/copy-zxing-wasm.js && next build --turbopack",
+    "build:docker": "node scripts/copy-zxing-wasm.js && node scripts/update-cache-version.js kirjasto && next build --turbopack",
     "start": "next start",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

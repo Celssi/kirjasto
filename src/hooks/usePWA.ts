@@ -44,50 +44,12 @@ export function usePWA() {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    let cancelled = false;
-    let registration: ServiceWorkerRegistration | null = null;
-
-    if ('serviceWorker' in navigator) {
-      void navigator.serviceWorker
-        .register('/sw.js')
-        .then(reg => {
-          if (cancelled) return;
-          registration = reg;
-          reg.onupdatefound = () => {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.onstatechange = () => {
-              if (
-                newWorker.state === 'installed' &&
-                navigator.serviceWorker.controller
-              ) {
-                if (
-                  confirm(
-                    'Uusi versio on saatavilla! Haluatko päivittää sivun?'
-                  )
-                ) {
-                  newWorker.postMessage({ type: 'SKIP_WAITING' });
-                  window.location.reload();
-                }
-              }
-            };
-          };
-        })
-        .catch(() => {
-          // SW registration failed - app works without PWA
-        });
-    }
-
     return () => {
-      cancelled = true;
       window.removeEventListener(
         'beforeinstallprompt',
         handleBeforeInstallPrompt
       );
       window.removeEventListener('appinstalled', handleAppInstalled);
-      if (registration) {
-        registration.onupdatefound = null;
-      }
     };
   }, []);
 
