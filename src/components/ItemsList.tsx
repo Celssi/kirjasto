@@ -15,14 +15,17 @@ import { deleteItems, filterItems, getAllItems } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { CategoryRail } from '@/components/CategoryRail';
 import { CatalogLayoutToggle } from '@/components/CatalogLayoutToggle';
+import { CatalogSortSelect } from '@/components/CatalogSortSelect';
 import { ItemCard } from '@/components/ItemCard';
 import { ItemRow } from '@/components/ItemRow';
 import { SelectionBar } from '@/components/SelectionBar';
 import { CATEGORY_LABELS } from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
+import { sortItems } from '@/lib/catalogSort';
 import { ITEM_CATEGORIES } from '@/types';
 import { useCatalogLayout } from '@/hooks/useCatalogLayout';
 import { useCatalogSelection } from '@/hooks/useCatalogSelection';
+import { useCatalogSort } from '@/hooks/useCatalogSort';
 
 const PAGE_SIZE = 60;
 
@@ -80,6 +83,7 @@ export default function ItemsList({
   const { items, loading, visibleCount } = state;
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useCatalogLayout();
+  const [sort, setSort] = useCatalogSort();
   const selection = useCatalogSelection();
   const { prune } = selection;
 
@@ -112,15 +116,19 @@ export default function ItemsList({
 
   useEffect(() => {
     dispatch({ type: 'resetVisible' });
-  }, [searchTerm, selectedCategory, missingOnly]);
+  }, [searchTerm, selectedCategory, missingOnly, sort]);
 
   useEffect(() => {
     prune(items.map(item => item.id));
   }, [items, prune]);
 
   const visible = useMemo(
-    () => filterItems(items, searchTerm, selectedCategory, missingOnly),
-    [items, searchTerm, selectedCategory, missingOnly]
+    () =>
+      sortItems(
+        filterItems(items, searchTerm, selectedCategory, missingOnly),
+        sort
+      ),
+    [items, searchTerm, selectedCategory, missingOnly, sort]
   );
 
   const shown = visible.slice(0, visibleCount);
@@ -224,7 +232,10 @@ export default function ItemsList({
         <Text fontSize="sm" color="gray.500">
           {heading}
         </Text>
-        <CatalogLayoutToggle layout={layout} onChange={setLayout} />
+        <Flex align="center" gap={2} flexShrink={0}>
+          <CatalogSortSelect sort={sort} onChange={setSort} />
+          <CatalogLayoutToggle layout={layout} onChange={setLayout} />
+        </Flex>
       </Flex>
 
       {visible.length === 0 ? (
