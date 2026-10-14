@@ -117,7 +117,7 @@ function HomeContent() {
 
   const handleViewChange = useCallback(
     (view: ViewMode, itemId?: string) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(window.location.search);
       if (view === 'list') {
         params.delete('view');
         params.delete('item');
@@ -132,7 +132,7 @@ function HomeContent() {
       const newUrl = params.toString() ? `/?${params.toString()}` : '/';
       router.push(newUrl);
     },
-    [router, searchParams]
+    [router]
   );
 
   useEffect(() => {
