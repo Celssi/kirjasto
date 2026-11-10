@@ -34,6 +34,35 @@ import { useCatalogSort } from '@/hooks/useCatalogSort';
 
 const PAGE_SIZE = 60;
 
+function catalogTitles({
+  missingOnly,
+  selectedCategory,
+  searchTerm,
+  count,
+}: {
+  missingOnly: boolean;
+  selectedCategory: string;
+  searchTerm: string;
+  count: number;
+}) {
+  const categorySelected =
+    !!selectedCategory && isItemCategory(selectedCategory);
+  const heading = missingOnly
+    ? countLabel(count, 'puuttuva', 'puuttuvaa')
+    : categorySelected
+      ? categoryCountLabel(selectedCategory, count)
+      : searchTerm
+        ? countLabel(count, 'osuma', 'osumaa')
+        : countLabel(count, 'nimike', 'nimikettä');
+  const pageTitle = categorySelected
+    ? CATEGORY_LABELS[selectedCategory]
+    : searchTerm
+      ? 'Hakutulokset'
+      : 'Kaikki nimikkeet';
+  const fullTitle = missingOnly ? `${pageTitle}: puuttuvat` : pageTitle;
+  return { heading, fullTitle };
+}
+
 interface ItemsListProps {
   searchTerm?: string;
   selectedCategory?: string;
@@ -171,6 +200,13 @@ export default function ItemsList({
     return () => observer.disconnect();
   }, [shown.length, visible.length, visibleCount]);
 
+  const titles = catalogTitles({
+    missingOnly,
+    selectedCategory,
+    searchTerm,
+    count: visible.length,
+  });
+
   const handleBulkDelete = async () => {
     const toDelete = [...selection.ids];
     if (toDelete.length === 0) return;
@@ -212,22 +248,6 @@ export default function ItemsList({
     );
   }
 
-  const categorySelected =
-    !!selectedCategory && isItemCategory(selectedCategory);
-  const heading = missingOnly
-    ? countLabel(visible.length, 'puuttuva', 'puuttuvaa')
-    : categorySelected
-      ? categoryCountLabel(selectedCategory, visible.length)
-      : searchTerm
-        ? countLabel(visible.length, 'osuma', 'osumaa')
-        : countLabel(visible.length, 'nimike', 'nimikettä');
-  const pageTitle = categorySelected
-    ? CATEGORY_LABELS[selectedCategory as keyof typeof CATEGORY_LABELS]
-    : searchTerm
-      ? 'Hakutulokset'
-      : 'Kaikki nimikkeet';
-  const fullTitle = missingOnly ? `${pageTitle}: puuttuvat` : pageTitle;
-
   return (
     <Container
       maxW="7xl"
@@ -247,10 +267,10 @@ export default function ItemsList({
       <Flex align="center" justify="space-between" gap={3} mb={4}>
         <Box>
           <Heading as="h1" srOnly>
-            {fullTitle}
+            {titles.fullTitle}
           </Heading>
           <Text fontSize="sm" color="gray.600" aria-live="polite">
-            {heading}
+            {titles.heading}
           </Text>
         </Box>
         <Flex align="center" gap={2} flexShrink={0}>
