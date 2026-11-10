@@ -29,6 +29,10 @@ export function usePWA() {
   const [isInstalled, setIsInstalled] = useState(getInitialInstalledState);
 
   useEffect(() => {
+    // Already installed: leave the browser's own prompt handling alone. Not
+    // installed: preventDefault keeps the event for the in-app install
+    // button (Chrome then logs an informational "Banner not shown").
+    if (getInitialInstalledState()) return;
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
