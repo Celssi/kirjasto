@@ -2,6 +2,7 @@
 
 import { Box, Button, Flex, IconButton, Text } from '@chakra-ui/react';
 import { Trash2, X } from 'lucide-react';
+import { useId } from 'react';
 import {
   deleteConfirmTitle,
   selectedCountLabel,
@@ -32,6 +33,7 @@ export function SelectionBar({
   onClear,
   onDelete,
 }: SelectionBarProps) {
+  const titleId = useId();
   return (
     <>
       <Box
@@ -45,7 +47,7 @@ export function SelectionBar({
         pb="env(safe-area-inset-bottom)"
       >
         <Flex
-          bg="white"
+          bg="bg.panel"
           color="gray.900"
           borderRadius="full"
           borderWidth="1px"
@@ -59,6 +61,8 @@ export function SelectionBar({
           <IconButton
             variant="ghost"
             size="sm"
+            minW="44px"
+            minH="44px"
             borderRadius="full"
             aria-label="Peruuta valinta"
             onClick={onClear}
@@ -66,13 +70,16 @@ export function SelectionBar({
           >
             <X size={18} />
           </IconButton>
-          <Text flex="1" fontWeight="medium" fontSize="sm">
+          <Text flex="1" fontWeight="medium" fontSize="sm" aria-live="polite">
             {selectedCountLabel(count)}
           </Text>
           <Button
             colorPalette="red"
             size="sm"
+            minH="44px"
+            px={4}
             borderRadius="full"
+            aria-haspopup="dialog"
             disabled={count === 0 || deleting}
             onClick={() => onConfirmOpenChange(true)}
           >
@@ -88,14 +95,19 @@ export function SelectionBar({
           if (!event.open && !deleting) onConfirmOpenChange(false);
         }}
       >
-        <DialogContent>
+        <DialogContent aria-labelledby={titleId}>
           <DialogHeader>
-            <DialogTitle>{deleteConfirmTitle(count)}</DialogTitle>
+            <DialogTitle id={titleId}>{deleteConfirmTitle(count)}</DialogTitle>
           </DialogHeader>
-          <DialogBody>Haluatko poistaa valitut nimikkeet pysyvästi?</DialogBody>
+          <DialogBody>
+            {count === 1
+              ? 'Haluatko poistaa valitun nimikkeen pysyvästi?'
+              : 'Haluatko poistaa valitut nimikkeet pysyvästi?'}
+          </DialogBody>
           <DialogFooter>
             <Button
               variant="outline"
+              minH="44px"
               onClick={() => onConfirmOpenChange(false)}
               disabled={deleting}
             >
@@ -103,6 +115,7 @@ export function SelectionBar({
             </Button>
             <Button
               colorPalette="red"
+              minH="44px"
               loading={deleting}
               onClick={() => void onDelete()}
             >

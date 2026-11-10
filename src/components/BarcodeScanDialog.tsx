@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { BarcodeScannerView } from '@/components/BarcodeScannerView';
 import {
   DialogRoot,
@@ -21,6 +22,7 @@ export function BarcodeScanDialog({
   onClose,
   onCode,
 }: BarcodeScanDialogProps) {
+  const titleId = useId();
   return (
     <DialogRoot
       open={open}
@@ -29,9 +31,16 @@ export function BarcodeScanDialog({
       lazyMount
       unmountOnExit
     >
-      <DialogContent borderRadius={{ base: 0, md: '3xl' }}>
+      <DialogContent
+        aria-labelledby={titleId}
+        borderRadius={{ base: 0, md: '3xl' }}
+        // size "full" on mobile sets a full-height minimum; don't let it leak
+        // into the desktop "md" dialog (it left a tall empty panel).
+        minH={{ md: 'auto' }}
+        h={{ md: 'auto' }}
+      >
         <DialogHeader>
-          <DialogTitle>Skannaa viivakoodi</DialogTitle>
+          <DialogTitle id={titleId}>Skannaa viivakoodi</DialogTitle>
         </DialogHeader>
         <DialogCloseTrigger />
         <DialogBody pb={6}>

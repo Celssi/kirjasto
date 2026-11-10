@@ -2,9 +2,10 @@
 
 import { Box, Button, HStack, Spinner, Text, VStack } from '@chakra-ui/react';
 import { Plus, ScanBarcode } from 'lucide-react';
-import { useReducer } from 'react';
+import { useId, useReducer } from 'react';
 import type { BarcodeLookup, ItemDraft, LibraryItem } from '@/types';
 import { getAllItems } from '@/lib/firestore';
+import { countLabel } from '@/lib/categories';
 import { fetchBarcodeLookup, BarcodeLookupError } from '@/lib/barcodeClient';
 import { findLibraryMatches } from '@/lib/matching';
 import { BarcodeScannerView } from '@/components/BarcodeScannerView';
@@ -99,7 +100,7 @@ function MatchRow({
           <Box w="48px" flexShrink={0}>
             <CoverImage
               src={item.coverUrl}
-              alt={item.title}
+              alt=""
               category={item.category}
               ratio="portrait"
               radius="md"
@@ -117,7 +118,7 @@ function MatchRow({
             <HStack gap={2}>
               <CategoryBadge category={item.category} />
               {item.status === 'missing' && (
-                <Text fontSize="xs" color="orange.600" fontWeight="medium">
+                <Text fontSize="xs" color="orange.700" fontWeight="medium">
                   Puuttuu hyllystä
                 </Text>
               )}
@@ -158,7 +159,7 @@ function LookupPreview({ lookup }: { lookup: BarcodeLookup }) {
             {[lookup.creator, lookup.year].filter(Boolean).join(' · ')}
           </Text>
         )}
-        <Text fontSize="xs" color="gray.500">
+        <Text fontSize="xs" color="gray.600">
           Lähde: {lookup.source}
         </Text>
       </VStack>
@@ -188,7 +189,7 @@ function ScanResult({
 
   return (
     <VStack gap={5} align="stretch">
-      <Text fontSize="xs" color="gray.500" letterSpacing="wide">
+      <Text fontSize="xs" color="gray.600" letterSpacing="wide">
         Viivakoodi {code}
       </Text>
 
@@ -197,7 +198,7 @@ function ScanResult({
           <Text fontWeight="semibold" color="teal.700">
             {matches.length === 1
               ? 'Löytyy jo kirjastosta'
-              : `Kirjastosta löytyi ${matches.length} osumaa`}
+              : `Kirjastosta löytyi ${countLabel(matches.length, 'osuma', 'osumaa')}`}
           </Text>
           {matches.map(item => (
             <MatchRow key={item.id} item={item} onOpen={onOpenItem} />
@@ -213,7 +214,12 @@ function ScanResult({
       )}
 
       {!owned && !lookup && (
-        <Box bg="blackAlpha.50" borderRadius="2xl" p={5}>
+        <Box
+          bg={error ? 'red.50' : 'blackAlpha.50'}
+          borderRadius="2xl"
+          p={5}
+          role={error ? 'alert' : 'status'}
+        >
           <Text fontWeight="semibold" mb={1}>
             {error ? 'Haku epäonnistui' : 'Tietoja ei löytynyt'}
           </Text>
@@ -225,7 +231,12 @@ function ScanResult({
       )}
 
       <HStack gap={3} justify="space-between" flexWrap="wrap">
-        <Button variant="ghost" borderRadius="full" onClick={onScanAgain}>
+        <Button
+          variant="ghost"
+          borderRadius="full"
+          minH="44px"
+          onClick={onScanAgain}
+        >
           <ScanBarcode size={16} />
           Skannaa uusi
         </Button>
@@ -233,6 +244,7 @@ function ScanResult({
           colorPalette="teal"
           variant={owned ? 'outline' : 'solid'}
           borderRadius="full"
+          minH="44px"
           onClick={() => onAddDraft(draft)}
         >
           <Plus size={16} />
@@ -249,6 +261,7 @@ export function BarcodeSearchDialog({
   onOpenItem,
   onAddDraft,
 }: BarcodeSearchDialogProps) {
+  const titleId = useId();
   const [phase, dispatch] = useReducer(phaseReducer, {
     kind: 'scanning',
     attempt: 0,
@@ -305,9 +318,16 @@ export function BarcodeSearchDialog({
       lazyMount
       unmountOnExit
     >
-      <DialogContent borderRadius={{ base: 0, md: '3xl' }}>
+      <DialogContent
+        aria-labelledby={titleId}
+        borderRadius={{ base: 0, md: '3xl' }}
+        // size "full" on mobile sets a full-height minimum; don't let it leak
+        // into the desktop "md" dialog (it left a tall empty panel).
+        minH={{ md: 'auto' }}
+        h={{ md: 'auto' }}
+      >
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle id={titleId}>
             {phase.kind === 'scanning'
               ? 'Skannaa viivakoodi'
               : 'Viivakoodihaku'}
@@ -322,7 +342,7 @@ export function BarcodeSearchDialog({
             />
           )}
           {phase.kind === 'loading' && (
-            <VStack py={16} gap={3} color="gray.600">
+            <VStack py={16} gap={3} color="gray.600" role="status">
               <Spinner size="lg" color="teal.500" />
               <Text fontSize="sm">Haetaan tietoja koodilla {phase.code}…</Text>
             </VStack>

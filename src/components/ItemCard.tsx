@@ -41,11 +41,15 @@ export function ItemCard({
         .join(' ')}
       asChild
     >
-      <button type="button" {...press}>
+      <button
+        type="button"
+        aria-pressed={selecting ? selected : undefined}
+        {...press}
+      >
         <Box className="item-card-cover" position="relative" borderRadius="xl">
           <CoverImage
             src={item.coverUrl}
-            alt={item.title}
+            alt=""
             category={item.category}
             ratio="portrait"
           />
@@ -54,7 +58,7 @@ export function ItemCard({
               position="absolute"
               top={2}
               left={2}
-              bg="orange.500"
+              bg="orange.700"
               color="white"
               fontSize="2xs"
               fontWeight="semibold"
@@ -69,6 +73,8 @@ export function ItemCard({
           {selecting && <SelectMark selected={selected} overlay />}
         </Box>
         <Text
+          as="span"
+          display="block"
           mt={2}
           fontWeight="medium"
           fontSize="sm"
@@ -78,7 +84,14 @@ export function ItemCard({
           {item.title}
         </Text>
         {(item.creator || item.year) && (
-          <Text fontSize="xs" color="gray.500" lineClamp={1} mt={0.5}>
+          <Text
+            as="span"
+            display="block"
+            fontSize="xs"
+            color="gray.600"
+            lineClamp={1}
+            mt={0.5}
+          >
             {[item.creator, item.year].filter(Boolean).join(' · ')}
           </Text>
         )}

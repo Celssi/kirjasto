@@ -8,6 +8,7 @@ import {
   Text,
   Center,
   Spinner,
+  Heading,
 } from '@chakra-ui/react';
 import { useEffect, useMemo, useReducer, useRef } from 'react';
 import type { LibraryItem } from '@/types';
@@ -19,7 +20,11 @@ import { CatalogSortSelect } from '@/components/CatalogSortSelect';
 import { ItemCard } from '@/components/ItemCard';
 import { ItemRow } from '@/components/ItemRow';
 import { SelectionBar } from '@/components/SelectionBar';
-import { CATEGORY_LABELS } from '@/lib/categories';
+import {
+  CATEGORY_LABELS,
+  categoryCountLabel,
+  countLabel,
+} from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
 import { sortItems } from '@/lib/catalogSort';
 import { ITEM_CATEGORIES } from '@/types';
@@ -182,7 +187,7 @@ export default function ItemsList({
         description:
           toDelete.length === 1
             ? 'Nimike poistettiin kirjastosta.'
-            : `${toDelete.length} nimikettä poistettiin kirjastosta.`,
+            : `${countLabel(toDelete.length, 'nimike', 'nimikettä')} poistettiin kirjastosta.`,
       });
       selection.clear();
     } catch (error) {
@@ -199,18 +204,29 @@ export default function ItemsList({
   if (loading) {
     return (
       <Center py={24}>
-        <Spinner size="xl" color="teal.500" />
+        <Heading as="h1" srOnly>
+          Kirjasto
+        </Heading>
+        <Spinner size="xl" color="teal.600" aria-label="Ladataan nimikkeitä" />
       </Center>
     );
   }
 
+  const categorySelected =
+    !!selectedCategory && isItemCategory(selectedCategory);
   const heading = missingOnly
-    ? `${visible.length} puuttuvaa`
-    : selectedCategory && isItemCategory(selectedCategory)
-      ? `${visible.length} ${CATEGORY_LABELS[selectedCategory].toLowerCase()}`
+    ? countLabel(visible.length, 'puuttuva', 'puuttuvaa')
+    : categorySelected
+      ? categoryCountLabel(selectedCategory, visible.length)
       : searchTerm
-        ? `${visible.length} osumaa`
-        : `${visible.length} nimikettä`;
+        ? countLabel(visible.length, 'osuma', 'osumaa')
+        : countLabel(visible.length, 'nimike', 'nimikettä');
+  const pageTitle = categorySelected
+    ? CATEGORY_LABELS[selectedCategory as keyof typeof CATEGORY_LABELS]
+    : searchTerm
+      ? 'Hakutulokset'
+      : 'Kaikki nimikkeet';
+  const fullTitle = missingOnly ? `${pageTitle}: puuttuvat` : pageTitle;
 
   return (
     <Container
@@ -229,9 +245,14 @@ export default function ItemsList({
       />
 
       <Flex align="center" justify="space-between" gap={3} mb={4}>
-        <Text fontSize="sm" color="gray.500">
-          {heading}
-        </Text>
+        <Box>
+          <Heading as="h1" srOnly>
+            {fullTitle}
+          </Heading>
+          <Text fontSize="sm" color="gray.600" aria-live="polite">
+            {heading}
+          </Text>
+        </Box>
         <Flex align="center" gap={2} flexShrink={0}>
           <CatalogSortSelect sort={sort} onChange={setSort} />
           <CatalogLayoutToggle layout={layout} onChange={setLayout} />
@@ -240,12 +261,12 @@ export default function ItemsList({
 
       {visible.length === 0 ? (
         <Box
-          bg="white"
+          bg="bg.panel"
           borderRadius="2xl"
           px={6}
           py={16}
           textAlign="center"
-          color="gray.500"
+          color="gray.600"
         >
           <Text fontWeight="medium" color="gray.700" mb={1}>
             Ei nimikkeitä
@@ -258,7 +279,7 @@ export default function ItemsList({
         <>
           {layout === 'rows' ? (
             <Box
-              bg="white"
+              bg="bg.panel"
               borderRadius="2xl"
               overflow="hidden"
               borderWidth="1px"

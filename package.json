@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint .",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "lint:fix": "oxlint . --fix",
     "update-cache": "node scripts/update-cache-version.js kirjasto",
     "generate:pwa": "python3 scripts/generate-pwa-assets.py",

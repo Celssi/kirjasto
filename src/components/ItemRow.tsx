@@ -48,29 +48,46 @@ export function ItemRow({
         .join(' ')}
       asChild
     >
-      <button type="button" {...press}>
+      <button
+        type="button"
+        aria-pressed={selecting ? selected : undefined}
+        {...press}
+      >
         {selecting && <SelectMark selected={selected} />}
         <CoverImage
           src={item.coverUrl}
-          alt={item.title}
+          alt=""
           category={item.category}
           w="40px"
           h="56px"
           radius="md"
         />
         <Box minW="0" flex="1">
-          <Text fontWeight="medium" fontSize="sm" truncate>
+          <Text
+            as="span"
+            display="block"
+            fontWeight="medium"
+            fontSize="sm"
+            truncate
+          >
             {item.title}
           </Text>
           {meta ? (
-            <Text fontSize="xs" color="gray.500" truncate mt={0.5}>
+            <Text
+              as="span"
+              display="block"
+              fontSize="xs"
+              color="gray.600"
+              truncate
+              mt={0.5}
+            >
               {meta}
             </Text>
           ) : null}
         </Box>
         {item.status === 'missing' && (
           <Box
-            bg="orange.500"
+            bg="orange.700"
             color="white"
             fontSize="2xs"
             fontWeight="semibold"
@@ -83,8 +100,9 @@ export function ItemRow({
           </Box>
         )}
         <Text
+          as="span"
           fontSize="xs"
-          color="gray.400"
+          color="gray.600"
           flexShrink={0}
           display={{ base: 'none', sm: 'block' }}
         >

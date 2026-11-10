@@ -26,9 +26,16 @@ export function CategoryRail({
   onToggleMissing,
 }: CategoryRailProps) {
   return (
-    <Box className="category-rail" mb={5}>
+    <Box
+      className="category-rail"
+      mb={5}
+      role="group"
+      aria-label="Suodata kategorian mukaan"
+    >
       <Button
         size="sm"
+        minH={{ base: '44px', md: '36px' }}
+        aria-pressed={selectedCategory === ''}
         flexShrink={0}
         borderRadius="full"
         variant={selectedCategory === '' ? 'solid' : 'outline'}
@@ -45,6 +52,8 @@ export function CategoryRail({
           <Button
             key={category}
             size="sm"
+            minH={{ base: '44px', md: '36px' }}
+            aria-pressed={selected}
             flexShrink={0}
             borderRadius="full"
             variant={selected ? 'solid' : 'outline'}
@@ -59,6 +68,8 @@ export function CategoryRail({
       {missingCount > 0 && (
         <Button
           size="sm"
+          minH={{ base: '44px', md: '36px' }}
+          aria-pressed={missingOnly}
           flexShrink={0}
           borderRadius="full"
           variant={missingOnly ? 'solid' : 'outline'}

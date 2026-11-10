@@ -31,7 +31,10 @@ import {
   DrawerHeader,
   DrawerBody,
   DrawerCloseTrigger,
+  DrawerTitle,
 } from '@/components/ui/drawer';
+
+const MOBILE_MENU_ID = 'kirjasto-mobiilivalikko';
 import {
   MenuRoot,
   MenuTrigger,
@@ -67,21 +70,29 @@ function SearchField({
       w={fullWidth ? 'full' : undefined}
     >
       <Input
+        type="search"
+        aria-label="Hae kirjastosta"
+        minH="44px"
         placeholder="Etsi nimikettä, tekijää tai artistia"
         value={searchTerm}
         onChange={e => onSearch?.(e.target.value)}
         pl={10}
-        bg="white"
+        bg="bg.panel"
         borderRadius="full"
         borderColor="blackAlpha.100"
-        _focusVisible={{ borderColor: 'teal.500', shadow: 'sm' }}
+        _focusVisible={{
+          borderColor: 'teal.700',
+          outline: '2px solid',
+          outlineColor: 'teal.700',
+          outlineOffset: '1px',
+        }}
       />
       <Box
         position="absolute"
         left={3}
         top="50%"
         transform="translateY(-50%)"
-        color="gray.400"
+        color="gray.600"
         pointerEvents="none"
       >
         <Search size={16} />
@@ -115,16 +126,22 @@ function DesktopActions({
         variant="ghost"
         aria-label="Skannaa viivakoodi"
         title="Skannaa viivakoodi"
+        aria-haspopup="dialog"
         onClick={onScan}
         borderRadius="full"
+        minW="44px"
+        minH="44px"
       >
         <ScanBarcode size={18} />
       </IconButton>
       <IconButton
         variant="ghost"
         aria-label="Arvo seuraava"
+        title="Arvo seuraava"
         onClick={onRandom}
         borderRadius="full"
+        minW="44px"
+        minH="44px"
       >
         <Shuffle size={18} />
       </IconButton>
@@ -132,6 +149,8 @@ function DesktopActions({
         onClick={onAddItem}
         colorPalette="teal"
         size="sm"
+        minH="44px"
+        px={4}
         borderRadius="full"
       >
         <Plus size={16} />
@@ -143,8 +162,14 @@ function DesktopActions({
             variant="ghost"
             aria-label="Käyttäjävalikko"
             borderRadius="full"
+            minW="44px"
+            minH="44px"
           >
-            <Avatar size="sm" name={userName || ''} src={userPhoto || ''} />
+            <Avatar
+              size="sm"
+              name={userName || ''}
+              src={userPhoto || undefined}
+            />
           </IconButton>
         </MenuTrigger>
         <MenuContent>
@@ -193,27 +218,28 @@ function MobileMenu({
   return (
     <DrawerRoot
       open={isOpen}
+      ids={{ content: MOBILE_MENU_ID }}
       placement="end"
       onOpenChange={e => !e.open && onClose()}
     >
       <DrawerContent>
-        <DrawerCloseTrigger />
+        <DrawerCloseTrigger aria-label="Sulje valikko" />
         <DrawerHeader borderBottomWidth="1px">
           <VStack align="start" gap={2}>
-            <Text fontSize="lg" fontWeight="bold">
+            <DrawerTitle fontSize="lg" fontWeight="bold">
               Valikko
-            </Text>
+            </DrawerTitle>
             <HStack gap={3}>
               <Avatar
                 size="sm"
                 name={userName || userEmail || ''}
-                src={userPhoto || ''}
+                src={userPhoto || undefined}
               />
               <VStack align="start" gap={0}>
                 <Text fontSize="sm" fontWeight="medium">
                   {userName || 'Käyttäjä'}
                 </Text>
-                <Text fontSize="xs" color="gray.500">
+                <Text fontSize="xs" color="gray.600">
                   {userEmail}
                 </Text>
               </VStack>
@@ -228,6 +254,7 @@ function MobileMenu({
                 onClose();
               }}
               w="full"
+              minH="44px"
               justifyContent="flex-start"
               colorPalette="teal"
             >
@@ -240,6 +267,7 @@ function MobileMenu({
                 onClose();
               }}
               w="full"
+              minH="44px"
               justifyContent="flex-start"
               variant="outline"
             >
@@ -253,6 +281,7 @@ function MobileMenu({
                   onClose();
                 }}
                 w="full"
+                minH="44px"
                 justifyContent="flex-start"
                 variant="outline"
               >
@@ -264,6 +293,7 @@ function MobileMenu({
               variant="ghost"
               onClick={onSignOut}
               w="full"
+              minH="44px"
               justifyContent="flex-start"
               colorPalette="red"
               mt={4}
@@ -304,7 +334,8 @@ export default function AppHeader({
   return (
     <>
       <Box
-        bg="rgba(246, 243, 238, 0.86)"
+        as="header"
+        bg="rgba(250, 246, 238, 0.88)"
         backdropFilter="blur(18px)"
         borderBottom="1px solid"
         borderColor="blackAlpha.100"
@@ -327,6 +358,7 @@ export default function AppHeader({
                 borderRadius="lg"
               />
               <Heading
+                as="p"
                 size={{ base: 'md', md: 'lg' }}
                 fontWeight="semibold"
                 color="gray.900"
@@ -357,8 +389,11 @@ export default function AppHeader({
                 <IconButton
                   variant="ghost"
                   aria-label="Skannaa viivakoodi"
+                  aria-haspopup="dialog"
                   onClick={onScan}
                   borderRadius="full"
+                  minW="44px"
+                  minH="44px"
                 >
                   <ScanBarcode size={20} />
                 </IconButton>
@@ -367,6 +402,8 @@ export default function AppHeader({
                   aria-label="Lisää nimike"
                   onClick={onAddItem}
                   borderRadius="full"
+                  minW="44px"
+                  minH="44px"
                 >
                   <Plus size={20} />
                 </IconButton>
@@ -374,7 +411,12 @@ export default function AppHeader({
                   onClick={onOpen}
                   variant="ghost"
                   aria-label="Avaa valikko"
+                  aria-haspopup="dialog"
+                  aria-expanded={isOpen}
+                  aria-controls={MOBILE_MENU_ID}
                   borderRadius="full"
+                  minW="44px"
+                  minH="44px"
                 >
                   <MenuIcon size={20} />
                 </IconButton>

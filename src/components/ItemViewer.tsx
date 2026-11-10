@@ -12,6 +12,7 @@ import {
   VStack,
   useDisclosure,
 } from '@chakra-ui/react';
+import { useId } from 'react';
 import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import type { LibraryItem } from '@/types';
 import { CategoryBadge } from '@/components/CategoryBadge';
@@ -39,7 +40,7 @@ function Meta({ label, value }: { label: string; value?: string | number }) {
     <Box>
       <Text
         fontSize="xs"
-        color="gray.500"
+        color="gray.600"
         textTransform="uppercase"
         letterSpacing="wide"
       >
@@ -62,16 +63,23 @@ export default function ItemViewer({
     onOpen: openDeleteDialog,
     onClose: closeDeleteDialog,
   } = useDisclosure();
+  const deleteTitleId = useId();
 
   return (
     <Container maxW="5xl" py={{ base: 4, md: 8 }}>
-      <Button variant="ghost" mb={5} onClick={onBack} borderRadius="full">
+      <Button
+        variant="ghost"
+        mb={5}
+        minH="44px"
+        onClick={onBack}
+        borderRadius="full"
+      >
         <ArrowLeft size={16} />
         Takaisin
       </Button>
 
       <Box
-        bg="white"
+        bg="bg.panel"
         borderRadius="3xl"
         overflow="hidden"
         shadow="sm"
@@ -87,7 +95,7 @@ export default function ItemViewer({
           >
             <CoverImage
               src={item.coverUrl}
-              alt={item.title}
+              alt={`Kansikuva: ${item.title}`}
               category={item.category}
               maxW={{ base: '220px', md: '280px' }}
             />
@@ -96,13 +104,13 @@ export default function ItemViewer({
             <HStack gap={2} flexWrap="wrap">
               <CategoryBadge category={item.category} />
               {item.status === 'missing' && (
-                <Text fontSize="sm" color="orange.600" fontWeight="medium">
+                <Text fontSize="sm" color="orange.700" fontWeight="medium">
                   Puuttuu hyllystä
                 </Text>
               )}
             </HStack>
             <Box>
-              <Heading size="xl" lineHeight="short">
+              <Heading as="h1" size="xl" lineHeight="short">
                 {item.title}
               </Heading>
               {item.creator && (
@@ -129,7 +137,7 @@ export default function ItemViewer({
               <Box>
                 <Text
                   fontSize="xs"
-                  color="gray.500"
+                  color="gray.600"
                   textTransform="uppercase"
                   letterSpacing="wide"
                 >
@@ -142,14 +150,27 @@ export default function ItemViewer({
               <Link
                 href={item.externalUrl}
                 target="_blank"
+                rel="noopener noreferrer"
                 color="teal.700"
                 fontWeight="medium"
+                minH="44px"
+                display="inline-flex"
+                alignItems="center"
               >
                 Avaa lähde
+                <Box as="span" srOnly>
+                  {' '}
+                  (avautuu uuteen välilehteen)
+                </Box>
               </Link>
             )}
             <HStack gap={3} pt={2}>
-              <Button onClick={onEdit} colorPalette="teal" borderRadius="full">
+              <Button
+                onClick={onEdit}
+                colorPalette="teal"
+                borderRadius="full"
+                minH="44px"
+              >
                 <Edit size={16} />
                 Muokkaa
               </Button>
@@ -158,6 +179,8 @@ export default function ItemViewer({
                   variant="outline"
                   colorPalette="red"
                   borderRadius="full"
+                  minH="44px"
+                  aria-haspopup="dialog"
                   onClick={openDeleteDialog}
                 >
                   <Trash2 size={16} />
@@ -173,17 +196,18 @@ export default function ItemViewer({
         open={isDeleteDialogOpen}
         onOpenChange={e => !e.open && closeDeleteDialog()}
       >
-        <DialogContent>
+        <DialogContent aria-labelledby={deleteTitleId}>
           <DialogHeader>
-            <DialogTitle>Poista nimike</DialogTitle>
+            <DialogTitle id={deleteTitleId}>Poista nimike</DialogTitle>
           </DialogHeader>
           <DialogBody>Haluatko poistaa nimikkeen {item.title}?</DialogBody>
           <DialogFooter>
-            <Button variant="outline" onClick={closeDeleteDialog}>
+            <Button variant="outline" minH="44px" onClick={closeDeleteDialog}>
               Peruuta
             </Button>
             <Button
               colorPalette="red"
+              minH="44px"
               loading={deleting}
               onClick={async () => {
                 await onDelete?.();

@@ -9,38 +9,59 @@ import {
   Spinner,
   Text,
   VStack,
+  chakra,
 } from '@chakra-ui/react';
 import { Flashlight, FlashlightOff } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useBarcodeCamera } from '@/hooks/useBarcodeCamera';
-import { isValidBarcode, normalizeBarcode } from '@/lib/matching';
+import { barcodeValidationError, normalizeBarcode } from '@/lib/matching';
 
 interface BarcodeScannerViewProps {
   onCode: (code: string) => void;
 }
 
-function ManualEntry({ onCode }: BarcodeScannerViewProps) {
+function ManualEntry({
+  onCode,
+  autoFocus,
+}: BarcodeScannerViewProps & { autoFocus?: boolean }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const inputId = useId();
+  const errorId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Without a camera the typed code is the only way forward.
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const code = normalizeBarcode(value);
-    if (!isValidBarcode(code)) {
-      setError('Tarkista koodi: numerot tai tarkistenumero eivät täsmää.');
+    const problem = barcodeValidationError(value);
+    if (problem) {
+      setError(problem);
+      inputRef.current?.focus();
       return;
     }
     setError(null);
-    onCode(code);
+    onCode(normalizeBarcode(value));
   };
 
   return (
     <Box as="form" onSubmit={handleSubmit} w="full">
-      <Text fontSize="sm" color="gray.600" mb={2}>
+      <chakra.label
+        htmlFor={inputId}
+        display="block"
+        fontSize="sm"
+        color="gray.700"
+        mb={2}
+      >
         Tai syötä EAN- tai ISBN-koodi käsin
-      </Text>
+      </chakra.label>
       <HStack gap={2}>
         <Input
+          ref={inputRef}
+          id={inputId}
           value={value}
           onChange={event => {
             setValue(event.target.value);
@@ -49,22 +70,24 @@ function ManualEntry({ onCode }: BarcodeScannerViewProps) {
           inputMode="numeric"
           autoComplete="off"
           placeholder="esim. 9789510474327"
-          aria-label="Viivakoodi"
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
           borderRadius="full"
-          bg="white"
+          bg="bg.panel"
+          minH="44px"
         />
         <Button
           type="submit"
           colorPalette="teal"
           borderRadius="full"
-          disabled={!value.trim()}
+          minH="44px"
+          px={5}
         >
           Hae
         </Button>
       </HStack>
       {error && (
-        <Text fontSize="sm" color="red.600" mt={2}>
+        <Text id={errorId} role="alert" fontSize="sm" color="red.700" mt={2}>
           {error}
         </Text>
       )}
@@ -108,6 +131,7 @@ export function BarcodeScannerView({ onCode }: BarcodeScannerViewProps) {
             justify="center"
             color="white"
             gap={3}
+            role="status"
           >
             <Spinner size="lg" />
             <Text fontSize="sm">Käynnistetään kameraa…</Text>
@@ -122,6 +146,7 @@ export function BarcodeScannerView({ onCode }: BarcodeScannerViewProps) {
             color="white"
             px={8}
             textAlign="center"
+            role="status"
           >
             <Text fontSize="sm">{camera.error}</Text>
           </VStack>
@@ -142,12 +167,13 @@ export function BarcodeScannerView({ onCode }: BarcodeScannerViewProps) {
             <Text fontSize="sm">Kohdista viivakoodi kehykseen</Text>
             {camera.torchSupported && (
               <IconButton
-                aria-label={
-                  camera.torchOn ? 'Sammuta taskulamppu' : 'Sytytä taskulamppu'
-                }
+                aria-label="Taskulamppu"
                 size="sm"
+                minW="44px"
+                minH="44px"
                 variant="subtle"
                 borderRadius="full"
+                aria-pressed={camera.torchOn}
                 onClick={() => void camera.toggleTorch()}
               >
                 {camera.torchOn ? (
@@ -161,7 +187,7 @@ export function BarcodeScannerView({ onCode }: BarcodeScannerViewProps) {
         )}
       </Box>
 
-      <ManualEntry onCode={onCode} />
+      <ManualEntry onCode={onCode} autoFocus={camera.status === 'error'} />
     </VStack>
   );
 }

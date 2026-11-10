@@ -172,8 +172,8 @@ function HomeContent() {
 
   if (loading) {
     return (
-      <Center h="100vh">
-        <Spinner size="xl" color="teal.500" />
+      <Center as="main" h="100vh" aria-busy="true">
+        <Spinner size="xl" color="teal.600" aria-label="Ladataan" />
       </Center>
     );
   }
@@ -263,7 +263,10 @@ function HomeContent() {
   };
 
   return (
-    <Box minH="100vh" bg="#f6f3ee">
+    <Box minH="100vh" bg="bg.canvas">
+      <a href="#sisalto" className="skip-link">
+        Siirry sisältöön
+      </a>
       <AppHeader
         onAddItem={handleAddItem}
         onSearch={term => dispatch({ type: 'setSearchTerm', searchTerm: term })}
@@ -280,52 +283,54 @@ function HomeContent() {
         onOpenItem={handleViewItem}
         onAddDraft={handleAddDraft}
       />
-      <AnimatePresence mode="wait">
-        <m.div
-          key={viewMode}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={viewTransition}
-        >
-          {viewMode === 'editor' ? (
-            <ItemEditor
-              key={
-                selectedItem?.id ?? (draft ? `draft-${draft.barcode}` : 'new')
-              }
-              item={selectedItem}
-              draft={draft}
-              onSave={handleSaveItem}
-              onCancel={handleCancelEdit}
-            />
-          ) : viewMode === 'viewer' && selectedItem ? (
-            <ItemViewer
-              item={selectedItem}
-              onEdit={() => handleEditItem(selectedItem)}
-              onBack={handleBackToList}
-              onDelete={handleDeleteItem}
-              deleting={deleting}
-            />
-          ) : (
-            <ItemsList
-              searchTerm={searchTerm}
-              selectedCategory={selectedCategory}
-              missingOnly={missingOnly}
-              onCategoryFilter={category =>
-                dispatch({
-                  type: 'setSelectedCategory',
-                  selectedCategory: category,
-                })
-              }
-              onMissingFilter={value =>
-                dispatch({ type: 'setMissingOnly', missingOnly: value })
-              }
-              onViewItem={handleViewItem}
-              refreshTrigger={listRefreshTrigger}
-            />
-          )}
-        </m.div>
-      </AnimatePresence>
+      <Box as="main" id="sisalto" tabIndex={-1} outline="none">
+        <AnimatePresence mode="wait">
+          <m.div
+            key={viewMode}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={viewTransition}
+          >
+            {viewMode === 'editor' ? (
+              <ItemEditor
+                key={
+                  selectedItem?.id ?? (draft ? `draft-${draft.barcode}` : 'new')
+                }
+                item={selectedItem}
+                draft={draft}
+                onSave={handleSaveItem}
+                onCancel={handleCancelEdit}
+              />
+            ) : viewMode === 'viewer' && selectedItem ? (
+              <ItemViewer
+                item={selectedItem}
+                onEdit={() => handleEditItem(selectedItem)}
+                onBack={handleBackToList}
+                onDelete={handleDeleteItem}
+                deleting={deleting}
+              />
+            ) : (
+              <ItemsList
+                searchTerm={searchTerm}
+                selectedCategory={selectedCategory}
+                missingOnly={missingOnly}
+                onCategoryFilter={category =>
+                  dispatch({
+                    type: 'setSelectedCategory',
+                    selectedCategory: category,
+                  })
+                }
+                onMissingFilter={value =>
+                  dispatch({ type: 'setMissingOnly', missingOnly: value })
+                }
+                onViewItem={handleViewItem}
+                refreshTrigger={listRefreshTrigger}
+              />
+            )}
+          </m.div>
+        </AnimatePresence>
+      </Box>
     </Box>
   );
 }
@@ -334,8 +339,8 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <Center h="100vh">
-          <Spinner size="xl" color="teal.500" />
+        <Center as="main" h="100vh" aria-busy="true">
+          <Spinner size="xl" color="teal.600" aria-label="Ladataan" />
         </Center>
       }
     >

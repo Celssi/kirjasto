@@ -15,8 +15,10 @@ export function CatalogLayoutToggle({
 }: CatalogLayoutToggleProps) {
   return (
     <HStack
+      role="group"
+      aria-label="Näkymä"
       gap={0}
-      bg="white"
+      bg="bg.panel"
       borderRadius="full"
       borderWidth="1px"
       borderColor="blackAlpha.100"
@@ -24,6 +26,9 @@ export function CatalogLayoutToggle({
     >
       <IconButton
         size="xs"
+        minW={{ base: '44px', md: '32px' }}
+        minH={{ base: '44px', md: '32px' }}
+        aria-pressed={layout === 'grid'}
         variant={layout === 'grid' ? 'solid' : 'ghost'}
         colorPalette="teal"
         aria-label="Ruudukko"
@@ -35,6 +40,9 @@ export function CatalogLayoutToggle({
       </IconButton>
       <IconButton
         size="xs"
+        minW={{ base: '44px', md: '32px' }}
+        minH={{ base: '44px', md: '32px' }}
+        aria-pressed={layout === 'rows'}
         variant={layout === 'rows' ? 'solid' : 'ghost'}
         colorPalette="teal"
         aria-label="Lista"

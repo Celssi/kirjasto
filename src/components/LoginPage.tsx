@@ -47,8 +47,9 @@ export default function LoginPage() {
 
   return (
     <Box
+      as="main"
       minH="100dvh"
-      bg="#f6f3ee"
+      bg="bg.canvas"
       display="flex"
       alignItems="center"
       justifyContent="center"
@@ -57,7 +58,7 @@ export default function LoginPage() {
       <Container maxW="sm">
         <VStack
           gap={6}
-          bg="white"
+          bg="bg.panel"
           borderRadius="3xl"
           px={{ base: 6, md: 8 }}
           py={{ base: 10, md: 12 }}
@@ -72,7 +73,7 @@ export default function LoginPage() {
             borderRadius="2xl"
           />
           <Box textAlign="center">
-            <Heading size="2xl" mb={2}>
+            <Heading as="h1" size="2xl" mb={2}>
               Kirjasto
             </Heading>
             <Text color="gray.600">
@@ -97,7 +98,7 @@ export default function LoginPage() {
             Kirjaudu Google-tilillä
           </Button>
 
-          <Text fontSize="sm" color="gray.500" textAlign="center">
+          <Text fontSize="sm" color="gray.600" textAlign="center">
             Kirjautuminen on rajattu valtuutetuille käyttäjille.
           </Text>
         </VStack>

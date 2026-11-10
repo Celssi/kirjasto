@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge } from '@chakra-ui/react';
-import { CATEGORY_COLORS, categoryLabel } from '@/lib/categories';
+import { CATEGORY_COLORS, categoryShortLabel } from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
 
 export function CategoryBadge({ category }: { category: string }) {
@@ -9,7 +9,7 @@ export function CategoryBadge({ category }: { category: string }) {
 
   return (
     <Badge colorPalette={palette} variant="subtle" borderRadius="full" px={2.5}>
-      {categoryLabel(category)}
+      {categoryShortLabel(category)}
     </Badge>
   );
 }

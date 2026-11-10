@@ -80,6 +80,8 @@ export function BarcodeFillButton({
         variant="outline"
         colorPalette="teal"
         borderRadius="full"
+        minH="44px"
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         loading={loading}
         loadingText="Haetaan…"

@@ -57,3 +57,31 @@ export function isItemCategory(value: string): value is ItemCategory {
 export function categoryLabel(category: string): string {
   return isItemCategory(category) ? CATEGORY_LABELS[category] : category;
 }
+
+/** Singular and partitive forms for Finnish counts ("1 kirja", "206 kirjaa"). */
+const CATEGORY_COUNT_FORMS: Record<ItemCategory, [string, string]> = {
+  kirja: ['kirja', 'kirjaa'],
+  pokkari: ['pokkari', 'pokkaria'],
+  cd: ['CD', 'CD:tä'],
+  dvd: ['DVD', 'DVD:tä'],
+  bluray: ['Blu-ray', 'Blu-rayta'],
+  manga: ['manga', 'mangaa'],
+  sarjakuva: ['sarjakuva', 'sarjakuvaa'],
+};
+
+/** "1 osuma" / "3 osumaa"; Finnish uses the partitive for every count but 1. */
+export function countLabel(count: number, singular: string, partitive: string) {
+  return `${count} ${count === 1 ? singular : partitive}`;
+}
+
+export function categoryCountLabel(category: string, count: number): string {
+  if (!isItemCategory(category))
+    return countLabel(count, 'nimike', 'nimikettä');
+  const [singular, partitive] = CATEGORY_COUNT_FORMS[category];
+  return countLabel(count, singular, partitive);
+}
+
+/** Single-item category name for badges ("Kirja", not "Kirjat"). */
+export function categoryShortLabel(category: string): string {
+  return isItemCategory(category) ? CATEGORY_SHORT[category] : category;
+}

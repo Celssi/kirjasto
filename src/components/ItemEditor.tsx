@@ -13,7 +13,7 @@ import {
 import { CoverImage } from '@/components/CoverImage';
 import { BarcodeFillButton } from '@/components/BarcodeFillButton';
 import { CreatorInput } from '@/components/CreatorInput';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { createItem, updateItem } from '@/lib/firestore';
 import { storeCover } from '@/lib/coverClient';
@@ -25,7 +25,7 @@ import {
   type ItemStatus,
   type LibraryItem,
 } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/categories';
+import { CATEGORY_SHORT } from '@/lib/categories';
 import { normalizeBarcode } from '@/lib/matching';
 import { Field } from '@/components/ui/field';
 import { toaster } from '@/components/ui/toaster-instance';
@@ -103,24 +103,27 @@ function ItemFormFields({
   form: FormState;
   setField: SetField;
 }) {
+  const categoryId = useId();
+  const statusId = useId();
   return (
     <>
-      <Field label="Kategoria">
+      <Field label="Kategoria" ids={{ control: categoryId }}>
         <select
+          id={categoryId}
           value={form.category}
           onChange={e => setField('category', e.target.value as ItemCategory)}
           style={{
             width: '100%',
-            height: '2.5rem',
+            height: '2.75rem',
             borderRadius: '0.75rem',
-            border: '1px solid #e8e4dc',
+            border: '1px solid #a8a29e',
             padding: '0 0.75rem',
-            background: 'white',
+            background: '#fffdf9',
           }}
         >
           {ITEM_CATEGORIES.map(category => (
             <option key={category} value={category}>
-              {CATEGORY_LABELS[category]}
+              {CATEGORY_SHORT[category]}
             </option>
           ))}
         </select>
@@ -145,17 +148,18 @@ function ItemFormFields({
             onChange={e => setField('year', e.target.value)}
           />
         </Field>
-        <Field label="Tila">
+        <Field label="Tila" ids={{ control: statusId }}>
           <select
+            id={statusId}
             value={form.status}
             onChange={e => setField('status', e.target.value as ItemStatus)}
             style={{
               width: '100%',
-              height: '2.5rem',
+              height: '2.75rem',
               borderRadius: '0.75rem',
-              border: '1px solid #e8e4dc',
+              border: '1px solid #a8a29e',
               padding: '0 0.75rem',
-              background: 'white',
+              background: '#fffdf9',
             }}
           >
             <option value="owned">Hyllyssä</option>
@@ -361,7 +365,13 @@ export default function ItemEditor({
 
   return (
     <Container maxW="5xl" py={{ base: 4, md: 8 }}>
-      <Button variant="ghost" mb={5} onClick={onCancel} borderRadius="full">
+      <Button
+        variant="ghost"
+        mb={5}
+        minH="44px"
+        onClick={onCancel}
+        borderRadius="full"
+      >
         Peruuta
       </Button>
       <HStack
@@ -371,7 +381,7 @@ export default function ItemEditor({
         gap={3}
         flexWrap="wrap"
       >
-        <Heading size="lg">
+        <Heading as="h1" size="lg">
           {item ? 'Muokkaa nimikettä' : 'Lisää nimike'}
         </Heading>
         <BarcodeFillButton
@@ -381,7 +391,7 @@ export default function ItemEditor({
         />
       </HStack>
       <Box
-        bg="white"
+        bg="bg.panel"
         borderWidth="1px"
         borderColor="blackAlpha.50"
         borderRadius="3xl"
@@ -392,7 +402,11 @@ export default function ItemEditor({
           <Box w={{ base: '140px', md: '180px' }} flexShrink={0}>
             <CoverImage
               src={form.coverUrl || undefined}
-              alt={form.title || 'Kansikuva'}
+              alt={
+                form.title
+                  ? `Kansikuvan esikatselu: ${form.title}`
+                  : 'Kansikuvan esikatselu'
+              }
               category={form.category}
             />
           </Box>
@@ -404,11 +418,17 @@ export default function ItemEditor({
                 onClick={handleEnrich}
                 loading={enriching}
                 borderRadius="full"
+                minH="44px"
               >
                 Täydennä tiedot
               </Button>
               <HStack gap={3}>
-                <Button variant="ghost" onClick={onCancel} borderRadius="full">
+                <Button
+                  variant="ghost"
+                  onClick={onCancel}
+                  borderRadius="full"
+                  minH="44px"
+                >
                   Peruuta
                 </Button>
                 <Button
@@ -416,6 +436,7 @@ export default function ItemEditor({
                   onClick={handleSave}
                   loading={saving}
                   borderRadius="full"
+                  minH="44px"
                 >
                   Tallenna
                 </Button>

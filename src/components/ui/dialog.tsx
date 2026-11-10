@@ -50,7 +50,13 @@ export function DialogCloseTrigger({ ref, ...props }: DialogCloseTriggerProps) {
       {...props}
       asChild
     >
-      <CloseButton size="sm" aria-label="Sulje" ref={ref} />
+      <CloseButton
+        size="sm"
+        minW="44px"
+        minH="44px"
+        aria-label={props['aria-label'] ?? 'Sulje'}
+        ref={ref}
+      />
     </ChakraDialog.CloseTrigger>
   );
 }

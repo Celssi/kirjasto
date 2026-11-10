@@ -25,9 +25,10 @@ export function CatalogSortSelect({ sort, onChange }: CatalogSortSelectProps) {
       <MenuTrigger asChild>
         <Button
           size="xs"
+          minH={{ base: '44px', md: '32px' }}
           variant="outline"
           borderRadius="full"
-          bg="white"
+          bg="bg.panel"
           borderColor="blackAlpha.100"
           fontWeight="medium"
           px={3}
@@ -43,6 +44,9 @@ export function CatalogSortSelect({ sort, onChange }: CatalogSortSelectProps) {
           <MenuItem
             key={option}
             value={option}
+            role="menuitemradio"
+            aria-checked={sort === option}
+            minH="44px"
             onClick={() => onChange(option)}
             fontWeight={sort === option ? 'semibold' : 'normal'}
           >

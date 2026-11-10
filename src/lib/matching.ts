@@ -110,6 +110,32 @@ export function isValidBarcode(code: string): boolean {
   return isValidIsbn10(normalized) || hasValidGtinCheckDigit(normalized);
 }
 
+const BARCODE_LENGTHS = [8, 10, 12, 13, 14];
+
+/**
+ * Why a manually typed code is not a usable EAN/ISBN, in Finnish; null when
+ * it is valid. Spaces and hyphens are allowed as separators.
+ */
+export function barcodeValidationError(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return 'Syötä viivakoodin numerot.';
+  if (
+    /[^0-9Xx\s-]/.test(trimmed) ||
+    /[Xx](?=.)/.test(trimmed.replace(/[\s-]/g, ''))
+  ) {
+    return 'Koodissa voi olla vain numeroita (ISBN-10:n lopussa myös X).';
+  }
+  const code = normalizeBarcode(trimmed);
+  if (!BARCODE_LENGTHS.includes(code.length)) {
+    const n = code.length;
+    return `Koodissa on ${n} ${n === 1 ? 'numero' : 'numeroa'}. EAN- ja ISBN-13-koodeissa on 13 numeroa, ISBN-10:ssä 10.`;
+  }
+  if (!isValidBarcode(code)) {
+    return 'Tarkistenumero ei täsmää. Tarkista, että numerot on syötetty oikein.';
+  }
+  return null;
+}
+
 export function sameBarcodeDigits(a: string, b: string): boolean {
   return (
     normalizeBarcode(a).replace(/^0+/, '') ===

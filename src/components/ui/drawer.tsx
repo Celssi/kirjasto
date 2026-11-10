@@ -43,8 +43,9 @@ export function DrawerCloseTrigger({ ref, ...props }: DrawerCloseTriggerProps) {
     >
       <CloseButton
         size={{ base: 'md', md: 'sm' }}
-        minH={{ base: '40px', md: 'auto' }}
-        minW={{ base: '40px', md: 'auto' }}
+        minH="44px"
+        minW="44px"
+        aria-label={props['aria-label'] ?? 'Sulje'}
         ref={ref}
       />
     </ChakraDrawer.CloseTrigger>
@@ -54,3 +55,4 @@ export function DrawerCloseTrigger({ ref, ...props }: DrawerCloseTriggerProps) {
 export const DrawerRoot = ChakraDrawer.Root;
 export const DrawerHeader = ChakraDrawer.Header;
 export const DrawerBody = ChakraDrawer.Body;
+export const DrawerTitle = ChakraDrawer.Title;
