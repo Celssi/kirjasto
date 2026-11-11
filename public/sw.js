@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kirjasto-v2026-11-11T03-53-28-082Z';
+const CACHE_NAME = 'kirjasto-v2026-11-11T05-31-24-459Z';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE_URLS = [
   OFFLINE_URL,
