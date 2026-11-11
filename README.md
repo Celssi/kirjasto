@@ -4,7 +4,7 @@ Yhteinen kirja-, levy- ja elokuvakirjasto kahdelle käyttäjälle. Excel-listan 
 
 ## Ominaisuudet
 
-- Google-kirjautuminen, vain sallitut sähköpostit
+- Google-kirjautuminen, vain sallitut sähköpostit (`NEXT_PUBLIC_ALLOWED_EMAILS`; synkkaa säännöt: `npm run sync-firestore-rules`)
 - Jaettu kokoelma: kirjat, pokkarit, CD:t, DVD:t, Blu-rayt, manga ja sarjakuvat
 - Haku, kategoriasuodatin ja puuttuvien nimikkeiden lista
 - Nimikkeen lisäys, muokkaus ja satunnainen poiminta

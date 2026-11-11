@@ -12,6 +12,7 @@
     "lint": "oxlint .",
     "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "lint:fix": "oxlint . --fix",
+    "sync-firestore-rules": "node scripts/sync-firestore-rules.js",
     "update-cache": "node scripts/update-cache-version.js kirjasto",
     "generate:pwa": "python3 scripts/generate-pwa-assets.py",
     "import": "tsx scripts/import-xlsx.ts",
