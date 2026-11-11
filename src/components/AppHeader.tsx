@@ -352,7 +352,7 @@ export default function AppHeader({
           >
             <HStack gap={3} flexShrink={0}>
               <Image
-                src="/icon.svg"
+                src="/icons/icon-192x192.png"
                 alt=""
                 boxSize={{ base: '34px', md: '38px' }}
                 borderRadius="lg"
