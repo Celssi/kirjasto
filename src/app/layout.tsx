@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'Kirjasto',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     startupImage: appleSplashScreens.map(screen => ({
       url: `/splash/apple-splash-${screen.width}x${screen.height}.png`,
       media: `(device-width: ${screen.deviceWidth}px) and (device-height: ${screen.deviceHeight}px) and (-webkit-device-pixel-ratio: ${screen.ratio}) and (orientation: portrait)`,
@@ -84,7 +84,7 @@ export const viewport = {
   // No maximumScale/userScalable: pinch zoom must stay available (WCAG 1.4.4).
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#0f766e',
+  themeColor: '#faf6ee',
 };
 
 export default function RootLayout({

@@ -67,7 +67,7 @@ export default function LoginPage() {
           borderColor="blackAlpha.50"
         >
           <Image
-            src="/icons/icon-192x192.png"
+            src="/icon.svg"
             alt=""
             boxSize="72px"
             borderRadius="2xl"

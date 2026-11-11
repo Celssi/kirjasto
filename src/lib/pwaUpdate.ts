@@ -1,4 +1,6 @@
 const RELOAD_FLAG = 'pwa-forced-reload';
+const DISMISSED_KEY = 'pwa-dismissed-sw';
+const PROMPTED_KEY = 'pwa-prompted-sw';
 const UPDATE_CHECK_MS = 5 * 60 * 1000;
 
 type WatcherWindow = Window & { __pwaUpdateWatcher?: boolean };
@@ -39,6 +41,61 @@ function clearReloadFlagLater() {
   }, 15000);
 }
 
+function readVersion(worker: ServiceWorker): Promise<string> {
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    const timer = window.setTimeout(() => resolve(worker.scriptURL), 800);
+    channel.port1.onmessage = event => {
+      window.clearTimeout(timer);
+      const version =
+        event.data && typeof event.data.version === 'string'
+          ? event.data.version
+          : worker.scriptURL;
+      resolve(version);
+    };
+    try {
+      worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+    } catch {
+      window.clearTimeout(timer);
+      resolve(worker.scriptURL);
+    }
+  });
+}
+
+function alreadyHandled(version: string): boolean {
+  try {
+    if (localStorage.getItem(DISMISSED_KEY) === version) return true;
+    if (sessionStorage.getItem(PROMPTED_KEY) === version) return true;
+  } catch {
+    // Ignore storage failures and continue with the prompt.
+  }
+  return false;
+}
+
+function markPrompted(version: string) {
+  try {
+    sessionStorage.setItem(PROMPTED_KEY, version);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function markDismissed(version: string) {
+  try {
+    localStorage.setItem(DISMISSED_KEY, version);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function clearDismissed() {
+  try {
+    localStorage.removeItem(DISMISSED_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 export function startPwaUpdates(
   options: { prompt?: string; registerWorker?: boolean } = {}
 ) {
@@ -63,13 +120,24 @@ export function startPwaUpdates(
 
   const onInstalled = (worker: ServiceWorker) => {
     if (!navigator.serviceWorker.controller) return;
-    if (force) {
+    void (async () => {
+      const version = await readVersion(worker);
+      if (alreadyHandled(version)) return;
+      if (force) {
+        markPrompted(version);
+        worker.postMessage({ type: 'SKIP_WAITING' });
+        return;
+      }
+      if (!options.prompt) return;
+      markPrompted(version);
+      if (!window.confirm(options.prompt)) {
+        markDismissed(version);
+        return;
+      }
+      clearDismissed();
       worker.postMessage({ type: 'SKIP_WAITING' });
-      return;
-    }
-    if (!options.prompt || !window.confirm(options.prompt)) return;
-    worker.postMessage({ type: 'SKIP_WAITING' });
-    window.location.reload();
+      reloadOnce();
+    })();
   };
 
   const watchWorker = (worker: ServiceWorker | null) => {

@@ -1,6 +1,7 @@
-const CACHE_NAME = 'kirjasto-v2026-10-28T08-27-52-781Z';
-const urlsToCache = [
-  '/',
+const CACHE_NAME = 'kirjasto-v2026-11-11T04-47-00-000Z';
+const OFFLINE_URL = '/offline.html';
+const PRECACHE_URLS = [
+  OFFLINE_URL,
   '/manifest.json',
   '/favicon.ico',
   '/icon.svg',
@@ -13,16 +14,14 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      return response || fetch(event.request);
-    })
+      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(() => {
+        // First install activates immediately. Updates wait for the page
+        // (prompt or SKIP_WAITING) so a dismissed update is not applied mid-session.
+        if (!self.registration.active) {
+          return self.skipWaiting();
+        }
+      })
   );
 });
 
@@ -30,21 +29,70 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches
       .keys()
-      .then(cacheNames => {
-        return Promise.all(
-          cacheNames.map(cacheName => {
-            if (cacheName !== CACHE_NAME) {
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
+      .then(cacheNames =>
+        Promise.all(
+          cacheNames
+            .filter(cacheName => cacheName !== CACHE_NAME)
+            .map(cacheName => caches.delete(cacheName))
+        )
+      )
       .then(() => self.clients.claim())
   );
+});
+
+function isHashedAsset(url) {
+  return (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/icon.svg' ||
+    url.pathname === '/favicon.ico' ||
+    url.pathname === '/apple-touch-icon.png' ||
+    url.pathname === '/manifest.json'
+  );
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok && response.type === 'basic') {
+    const cache = await caches.open(CACHE_NAME);
+    cache.put(request, response.clone());
+  }
+  return response;
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
+
+  if (isHashedAsset(url)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(
+      fetch(request)
+        .then(response => response)
+        .catch(() => caches.match(OFFLINE_URL).then(cached => cached || caches.match('/')))
+    );
+    return;
+  }
 });
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data && event.data.type === 'GET_VERSION') {
+    const version = CACHE_NAME;
+    if (event.ports && event.ports[0]) {
+      event.ports[0].postMessage({ type: 'SW_VERSION', version });
+    }
   }
 });
