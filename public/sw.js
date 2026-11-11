@@ -1,10 +1,9 @@
-const CACHE_NAME = 'kirjasto-v2026-11-11T04-47-00-000Z';
+const CACHE_NAME = 'kirjasto-v2026-11-11T03-53-28-082Z';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE_URLS = [
   OFFLINE_URL,
   '/manifest.json',
   '/favicon.ico',
-  '/icon.svg',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/apple-touch-icon.png',
@@ -44,7 +43,6 @@ function isHashedAsset(url) {
   return (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
-    url.pathname === '/icon.svg' ||
     url.pathname === '/favicon.ico' ||
     url.pathname === '/apple-touch-icon.png' ||
     url.pathname === '/manifest.json'

@@ -171,27 +171,19 @@ def write_splashes(book: Image.Image) -> None:
 
 
 def main() -> None:
+    # Icons now come from assets/brand/hedgehog-source.png via scripts/generate-icons.py.
+    # This script only regenerates iOS splash screens (unchanged artwork unless you pass --splashes).
+    import sys
+
+    if "--icons" in sys.argv or "--splashes" not in sys.argv:
+        print("Icon generation moved to scripts/generate-icons.py (approved hedgehog source).")
+        print("Re-run with --splashes to regenerate iOS splash screens only.")
+        if "--splashes" not in sys.argv:
+            return
     ICONS.mkdir(parents=True, exist_ok=True)
     any_master = compose_icon(1024, book_ratio=0.68)
-    maskable_master = compose_icon(1024, book_ratio=0.52)
-
-    for size in ANY_SIZES:
-        save_png(any_master.resize((size, size), Image.Resampling.LANCZOS), ICONS / f"icon-{size}x{size}.png")
-
-    save_png(any_master.resize((180, 180), Image.Resampling.LANCZOS), ICONS / "apple-touch-icon.png")
-
-    for size in MASKABLE_SIZES:
-        save_png(
-            maskable_master.resize((size, size), Image.Resampling.LANCZOS),
-            ICONS / f"maskable-{size}x{size}.png",
-        )
-
-    write_favicon(any_master)
-    write_svg()
     write_splashes(any_master)
-    print(f"Wrote icons to {ICONS}")
     print(f"Wrote splash screens to {SPLASH}")
-    print(f"Wrote {PUBLIC / 'favicon.ico'} and {PUBLIC / 'icon.svg'}")
 
 
 if __name__ == "__main__":
