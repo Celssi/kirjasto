@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kirjasto-v2026-11-11T05-31-24-459Z';
+const CACHE_NAME = 'kirjasto-v2026-11-11T06-59-12-777Z';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -77,7 +77,9 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => response)
-        .catch(() => caches.match(OFFLINE_URL).then(cached => cached || caches.match('/')))
+        .catch(() =>
+          caches.match(OFFLINE_URL).then(cached => cached || caches.match('/'))
+        )
     );
     return;
   }
