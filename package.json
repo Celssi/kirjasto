@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/copy-zxing-wasm.js && next dev --turbopack",
-    "build": "node scripts/copy-zxing-wasm.js && node scripts/update-cache-version.js kirjasto && next build --turbopack",
-    "build:docker": "node scripts/copy-zxing-wasm.js && node scripts/update-cache-version.js kirjasto && next build --turbopack",
+    "build": "node scripts/copy-zxing-wasm.js && next build --turbopack",
+    "build:docker": "node scripts/copy-zxing-wasm.js && next build --turbopack",
     "start": "next start",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -13,7 +13,6 @@
     "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "lint:fix": "oxlint . --fix",
     "sync-firestore-rules": "node scripts/sync-firestore-rules.js",
-    "update-cache": "node scripts/update-cache-version.js kirjasto",
     "generate:pwa": "python3 scripts/generate-pwa-assets.py",
     "import": "tsx scripts/import-xlsx.ts",
     "export:json": "tsx scripts/export-json.ts",
