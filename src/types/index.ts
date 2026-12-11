@@ -76,6 +76,7 @@ export type ItemDraft = Partial<
     | 'creator'
     | 'year'
     | 'originalTitle'
+    | 'seriesName'
     | 'coverUrl'
     | 'externalUrl'
     | 'description'
