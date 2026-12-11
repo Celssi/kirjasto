@@ -15,6 +15,7 @@ import {
 import { useId } from 'react';
 import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import type { LibraryItem } from '@/types';
+import { findOtherSeriesParts, seriesLabel } from '@/lib/series';
 import { CategoryBadge } from '@/components/CategoryBadge';
 import { CoverImage } from '@/components/CoverImage';
 import {
@@ -28,10 +29,13 @@ import {
 
 interface ItemViewerProps {
   item: LibraryItem;
+  /** Kaikki kirjaston nimikkeet, joista samassa sarjassa olevat osat poimitaan. */
+  catalog?: LibraryItem[];
   onEdit: () => void;
   onBack: () => void;
   onDelete?: () => Promise<void> | void;
   deleting?: boolean;
+  onOpenItem?: (item: LibraryItem) => void;
 }
 
 function Meta({ label, value }: { label: string; value?: string | number }) {
@@ -51,12 +55,50 @@ function Meta({ label, value }: { label: string; value?: string | number }) {
   );
 }
 
+function SeriesPart({
+  part,
+  onOpen,
+}: {
+  part: LibraryItem;
+  onOpen?: (item: LibraryItem) => void;
+}) {
+  const series = seriesLabel(part);
+  const label = (
+    <Box>
+      <Text>{part.title}</Text>
+      {series && (
+        <Text fontSize="xs" color="gray.600">
+          {series}
+        </Text>
+      )}
+    </Box>
+  );
+  if (!onOpen) return label;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      height="auto"
+      px={2}
+      py={1}
+      minH="44px"
+      justifyContent="flex-start"
+      fontWeight="normal"
+      onClick={() => onOpen(part)}
+    >
+      {label}
+    </Button>
+  );
+}
+
 export default function ItemViewer({
   item,
+  catalog = [],
   onEdit,
   onBack,
   onDelete,
   deleting = false,
+  onOpenItem,
 }: ItemViewerProps) {
   const {
     open: isDeleteDialogOpen,
@@ -64,6 +106,8 @@ export default function ItemViewer({
     onClose: closeDeleteDialog,
   } = useDisclosure();
   const deleteTitleId = useId();
+  const otherParts = findOtherSeriesParts(catalog, item);
+  const currentSeries = seriesLabel(item);
 
   return (
     <Container maxW="5xl" py={{ base: 4, md: 8 }}>
@@ -122,10 +166,7 @@ export default function ItemViewer({
             <SimpleGrid columns={2} gap={4} w="full">
               <Meta label="Alkuperäinen" value={item.originalTitle} />
               <Meta label="Vuosi" value={item.year} />
-              <Meta
-                label="Numero"
-                value={item.seriesNumber ? `#${item.seriesNumber}` : undefined}
-              />
+              <Meta label="Numero" value={currentSeries} />
               <Meta label="Hylly" value={item.shelfCode} />
             </SimpleGrid>
             {item.description && (
@@ -144,6 +185,23 @@ export default function ItemViewer({
                   Muistiinpanot
                 </Text>
                 <Text mt={1}>{item.notes}</Text>
+              </Box>
+            )}
+            {otherParts.length > 0 && (
+              <Box w="full">
+                <Text
+                  fontSize="xs"
+                  color="gray.600"
+                  textTransform="uppercase"
+                  letterSpacing="wide"
+                >
+                  Muut osat
+                </Text>
+                <VStack align="stretch" gap={1} mt={1}>
+                  {otherParts.map(part => (
+                    <SeriesPart key={part.id} part={part} onOpen={onOpenItem} />
+                  ))}
+                </VStack>
               </Box>
             )}
             {item.externalUrl && (

@@ -42,6 +42,7 @@ type HomeState = {
   searchTerm: string;
   selectedCategory: string;
   missingOnly: boolean;
+  catalog: LibraryItem[];
   listRefreshTrigger: number;
   deleting: boolean;
   draft: ItemDraft | null;
@@ -56,6 +57,7 @@ type HomeAction =
   | { type: 'setDraft'; draft: ItemDraft }
   | { type: 'setScanOpen'; scanOpen: boolean }
   | { type: 'refreshList' }
+  | { type: 'setCatalog'; items: LibraryItem[] }
   | { type: 'setDeleting'; deleting: boolean };
 
 function homeReducer(state: HomeState, action: HomeAction): HomeState {
@@ -74,6 +76,8 @@ function homeReducer(state: HomeState, action: HomeAction): HomeState {
       return { ...state, scanOpen: action.scanOpen };
     case 'refreshList':
       return { ...state, listRefreshTrigger: state.listRefreshTrigger + 1 };
+    case 'setCatalog':
+      return { ...state, catalog: action.items };
     case 'setDeleting':
       return { ...state, deleting: action.deleting };
     default:
@@ -86,6 +90,7 @@ const initialHomeState: HomeState = {
   searchTerm: '',
   selectedCategory: '',
   missingOnly: false,
+  catalog: [],
   listRefreshTrigger: 0,
   deleting: false,
   draft: null,
@@ -107,6 +112,7 @@ function HomeContent() {
     searchTerm,
     selectedCategory,
     missingOnly,
+    catalog,
     listRefreshTrigger,
     deleting,
     draft,
@@ -114,6 +120,25 @@ function HomeContent() {
   } = state;
 
   const { isInstallable, installPWA } = usePWA();
+
+  useEffect(() => {
+    if (!user) return;
+
+    let cancelled = false;
+    getAllItems()
+      .then(items => {
+        if (cancelled) return;
+        dispatch({ type: 'setCatalog', items });
+      })
+      .catch(error => {
+        if (cancelled) return;
+        console.error('Error loading catalog:', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [listRefreshTrigger, user]);
 
   const handleViewChange = useCallback(
     (view: ViewMode, itemId?: string) => {
@@ -305,10 +330,12 @@ function HomeContent() {
             ) : viewMode === 'viewer' && selectedItem ? (
               <ItemViewer
                 item={selectedItem}
+                catalog={catalog}
                 onEdit={() => handleEditItem(selectedItem)}
                 onBack={handleBackToList}
                 onDelete={handleDeleteItem}
                 deleting={deleting}
+                onOpenItem={handleViewItem}
               />
             ) : (
               <ItemsList
