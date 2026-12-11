@@ -21,6 +21,7 @@ export interface LibraryItem {
   title: string;
   creator?: string;
   seriesNumber?: string;
+  seriesName?: string;
   shelfCode?: string;
   originalTitle?: string;
   status: ItemStatus;

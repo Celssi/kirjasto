@@ -2,6 +2,7 @@
 
 import { Box, Text } from '@chakra-ui/react';
 import type { LibraryItem } from '@/types';
+import { seriesLabel } from '@/lib/series';
 import { CoverImage } from '@/components/CoverImage';
 import { SelectMark } from '@/components/SelectMark';
 import { usePressSelect } from '@/hooks/usePressSelect';
@@ -23,6 +24,7 @@ export function ItemCard({
   onToggle,
   onStartSelect,
 }: ItemCardProps) {
+  const series = seriesLabel(item);
   const press = usePressSelect({
     selecting,
     onOpen: () => onOpen(item),
@@ -93,6 +95,18 @@ export function ItemCard({
             mt={0.5}
           >
             {[item.creator, item.year].filter(Boolean).join(' · ')}
+          </Text>
+        )}
+        {series && (
+          <Text
+            as="span"
+            display="block"
+            fontSize="xs"
+            color="gray.600"
+            lineClamp={1}
+            mt={0.5}
+          >
+            {series}
           </Text>
         )}
       </button>

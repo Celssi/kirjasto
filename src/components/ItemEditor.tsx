@@ -44,6 +44,7 @@ interface FormState {
   creator: string;
   year: string;
   originalTitle: string;
+  seriesName: string;
   seriesNumber: string;
   shelfCode: string;
   status: ItemStatus;
@@ -63,6 +64,7 @@ function toForm(item: LibraryItem | null, draft?: ItemDraft | null): FormState {
     creator: source.creator ?? '',
     year: source.year ? String(source.year) : '',
     originalTitle: source.originalTitle ?? '',
+    seriesName: source.seriesName ?? '',
     seriesNumber: item?.seriesNumber ?? '',
     shelfCode: item?.shelfCode ?? '',
     status: item?.status ?? 'owned',
@@ -171,6 +173,12 @@ function ItemFormFields({
         <Input
           value={form.originalTitle}
           onChange={e => setField('originalTitle', e.target.value)}
+        />
+      </Field>
+      <Field label="Sarja">
+        <Input
+          value={form.seriesName}
+          onChange={e => setField('seriesName', e.target.value)}
         />
       </Field>
       <HStack gap={4} align="start">
@@ -330,6 +338,7 @@ export default function ItemEditor({
         title: form.title.trim(),
         creator: form.creator.trim() || undefined,
         seriesNumber: form.seriesNumber.trim() || undefined,
+        seriesName: form.seriesName.trim() || undefined,
         shelfCode: form.shelfCode.trim() || undefined,
         originalTitle: form.originalTitle.trim() || undefined,
         status: form.status,
