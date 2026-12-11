@@ -62,11 +62,16 @@ function SeriesPart({
   part: LibraryItem;
   onOpen?: (item: LibraryItem) => void;
 }) {
+  const series = seriesLabel(part);
   const label = (
-    <Text>
-      {part.seriesNumber ? `#${part.seriesNumber} ` : ''}
-      {part.title}
-    </Text>
+    <Box>
+      <Text>{part.title}</Text>
+      {series && (
+        <Text fontSize="xs" color="gray.600">
+          {series}
+        </Text>
+      )}
+    </Box>
   );
   if (!onOpen) return label;
   return (

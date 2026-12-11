@@ -68,6 +68,16 @@ test('nykyinen nimike ei ole omassa listassaan', () => {
   );
 });
 
+test('saman tunnisteisen nimikkeen vanha versio jää pois', () => {
+  const current = item({ id: 'current', seriesName: 'Aurora' });
+  const staleCopy = item({ id: 'current', seriesName: 'Aurora' });
+  const blank = item({ id: '', seriesName: 'Aurora' });
+  assert.deepEqual(
+    findOtherSeriesParts([current, staleCopy, blank], current),
+    []
+  );
+});
+
 test('eri sarjan nimi ei tule mukaan', () => {
   const current = item({ id: 'current', seriesName: 'Aurora' });
   const other = item({ id: 'other', seriesName: 'Aurora 2' });

@@ -22,6 +22,8 @@ function seriesKey(item: LibraryItem): string {
  * Muut samassa sarjassa olevat nimikkeet: sama sarjan nimi (trimmattu,
  * kirjainkoko merkitsee), nykyinen nimike pois lukien, osanumeron mukaan
  * järjestyksessä. Nimikkeet, joilta sarjan nimi puuttuu, eivät ryhmity.
+ * Saman tunnisteisen nimikkeen vanhat versiot (ja tyhjät tunnisteet) jätetään
+ * pois, jotta katalogi ei saa kahta kappaletta samasta osasta.
  */
 export function findOtherSeriesParts(
   items: LibraryItem[],
@@ -30,7 +32,10 @@ export function findOtherSeriesParts(
   const key = seriesKey(item);
   if (!key) return [];
   return items
-    .filter(other => other.id !== item.id && seriesKey(other) === key)
+    .filter(other => {
+      if (!other.id || other.id === item.id) return false;
+      return seriesKey(other) === key;
+    })
     .sort((a, b) =>
       compareSeriesNumbers(a.seriesNumber ?? '', b.seriesNumber ?? '')
     );
