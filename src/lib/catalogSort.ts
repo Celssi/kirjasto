@@ -1,6 +1,12 @@
 import type { LibraryItem } from '@/types';
 
-export const CATALOG_SORTS = ['added', 'title', 'creator', 'year'] as const;
+export const CATALOG_SORTS = [
+  'added',
+  'title',
+  'creator',
+  'year',
+  'shelf',
+] as const;
 
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
 
@@ -11,6 +17,7 @@ export const CATALOG_SORT_LABELS: Record<CatalogSort, string> = {
   title: 'Nimike',
   creator: 'Tekijä',
   year: 'Vuosi',
+  shelf: 'Hylly',
 };
 
 export function isCatalogSort(
@@ -20,7 +27,8 @@ export function isCatalogSort(
     value === 'added' ||
     value === 'title' ||
     value === 'creator' ||
-    value === 'year'
+    value === 'year' ||
+    value === 'shelf'
   );
 }
 
@@ -56,6 +64,28 @@ function tieBreak(a: LibraryItem, b: LibraryItem): number {
   return compareText(a.title, b.title) || a.id.localeCompare(b.id);
 }
 
+function shelfCodeOf(item: LibraryItem): string {
+  return item.shelfCode?.trim() ?? '';
+}
+
+export function compareShelfCode(a: LibraryItem, b: LibraryItem): number {
+  const aShelf = shelfCodeOf(a);
+  const bShelf = shelfCodeOf(b);
+  if (!aShelf && bShelf) return 1;
+  if (aShelf && !bShelf) return -1;
+  if (!aShelf && !bShelf) return tieBreak(a, b);
+  return compareText(aShelf, bShelf) || tieBreak(a, b);
+}
+
+export function shelfCodes(items: LibraryItem[]): string[] {
+  const seen = new Set<string>();
+  for (const item of items) {
+    const shelf = shelfCodeOf(item);
+    if (shelf) seen.add(shelf);
+  }
+  return [...seen].sort((a, b) => compareText(a, b));
+}
+
 export function sortItems(
   items: LibraryItem[],
   sort: CatalogSort
@@ -83,6 +113,8 @@ export function sortItems(
         if (bYear == null) return -1;
         return bYear - aYear || tieBreak(a, b);
       }
+      case 'shelf':
+        return compareShelfCode(a, b);
       default:
         return 0;
     }

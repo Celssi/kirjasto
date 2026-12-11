@@ -10,13 +10,14 @@ import {
   Spinner,
   Heading,
 } from '@chakra-ui/react';
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { LibraryItem } from '@/types';
 import { deleteItems, filterItems, getAllItems } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { CategoryRail } from '@/components/CategoryRail';
 import { CatalogLayoutToggle } from '@/components/CatalogLayoutToggle';
 import { CatalogSortSelect } from '@/components/CatalogSortSelect';
+import { ShelfFilter } from '@/components/ShelfFilter';
 import { ItemCard } from '@/components/ItemCard';
 import { ItemRow } from '@/components/ItemRow';
 import { SelectionBar } from '@/components/SelectionBar';
@@ -26,7 +27,7 @@ import {
   countLabel,
 } from '@/lib/categories';
 import { isItemCategory } from '@/lib/categories';
-import { sortItems } from '@/lib/catalogSort';
+import { shelfCodes, sortItems } from '@/lib/catalogSort';
 import { ITEM_CATEGORIES } from '@/types';
 import { useCatalogLayout } from '@/hooks/useCatalogLayout';
 import { useCatalogSelection } from '@/hooks/useCatalogSelection';
@@ -148,9 +149,23 @@ export default function ItemsList({
     };
   }, [refreshTrigger]);
 
+  const [shelfFilter, setShelfFilter] = useState('');
+
+  const shelfOptions = useMemo(() => shelfCodes(items), [items]);
+
+  const activeShelf = shelfOptions.includes(shelfFilter) ? shelfFilter : '';
+
+  const listKey = [
+    searchTerm,
+    selectedCategory,
+    missingOnly,
+    sort,
+    activeShelf,
+  ].join('|');
+
   useEffect(() => {
     dispatch({ type: 'resetVisible' });
-  }, [searchTerm, selectedCategory, missingOnly, sort]);
+  }, [listKey]);
 
   useEffect(() => {
     prune(items.map(item => item.id));
@@ -159,10 +174,12 @@ export default function ItemsList({
   const visible = useMemo(
     () =>
       sortItems(
-        filterItems(items, searchTerm, selectedCategory, missingOnly),
+        filterItems(items, searchTerm, selectedCategory, missingOnly).filter(
+          item => !activeShelf || (item.shelfCode?.trim() ?? '') === activeShelf
+        ),
         sort
       ),
-    [items, searchTerm, selectedCategory, missingOnly, sort]
+    [items, searchTerm, selectedCategory, missingOnly, sort, activeShelf]
   );
 
   const shown = visible.slice(0, visibleCount);
@@ -273,7 +290,20 @@ export default function ItemsList({
             {titles.heading}
           </Text>
         </Box>
-        <Flex align="center" gap={2} flexShrink={0}>
+        <Flex
+          align="center"
+          gap={2}
+          flexShrink={0}
+          flexWrap="wrap"
+          justify="flex-end"
+        >
+          {shelfOptions.length > 0 && (
+            <ShelfFilter
+              shelfCodes={shelfOptions}
+              selectedShelf={activeShelf}
+              onChange={setShelfFilter}
+            />
+          )}
           <CatalogSortSelect sort={sort} onChange={setSort} />
           <CatalogLayoutToggle layout={layout} onChange={setLayout} />
         </Flex>
