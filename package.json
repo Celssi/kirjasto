@@ -23,6 +23,7 @@
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
+    "@google-cloud/storage": "8.2.0",
     "barcode-detector": "^3.2.3",
     "exceljs": "^4.4.0",
     "firebase": "^13.2.0",
