@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { countLabel } from '@/lib/categories';
 
 export function selectedCountLabel(count: number): string {
-  return count === 1 ? '1 valittu' : `${count} valittua`;
+  return countLabel(count, 'valittu', 'valittua');
 }
 
 export function deleteConfirmTitle(count: number): string {
