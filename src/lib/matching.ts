@@ -97,7 +97,8 @@ function hasValidGtinCheckDigit(code: string): boolean {
     return false;
   }
   const digits = code.split('').map(Number);
-  const check = digits.pop()!;
+  const check = digits.pop();
+  if (check === undefined) return false;
   const sum = digits
     .reverse()
     .reduce((acc, digit, index) => acc + digit * (index % 2 === 0 ? 3 : 1), 0);
@@ -173,10 +174,9 @@ export function findLibraryMatches(
   query: { barcode?: string; title?: string; creator?: string },
   limit = 5
 ): LibraryItem[] {
-  const byBarcode = query.barcode
-    ? items.filter(
-        item => item.barcode && sameBarcode(item.barcode, query.barcode!)
-      )
+  const barcode = query.barcode;
+  const byBarcode = barcode
+    ? items.filter(item => item.barcode && sameBarcode(item.barcode, barcode))
     : [];
   if (byBarcode.length > 0) return byBarcode.slice(0, limit);
 
@@ -190,10 +190,11 @@ export function findLibraryMatches(
       const exactTitle =
         itemTitle === normalizedTitle ||
         normalizeText(item.originalTitle ?? '') === normalizedTitle;
-      const bothCreators = Boolean(query.creator && item.creator);
-      if (bothCreators) {
+      const queryCreator = query.creator;
+      const itemCreator = item.creator;
+      if (queryCreator && itemCreator) {
         return (
-          creatorMatches(query.creator!, item.creator!) &&
+          creatorMatches(queryCreator, itemCreator) &&
           (exactTitle || titleMatches(title, item.title))
         );
       }
