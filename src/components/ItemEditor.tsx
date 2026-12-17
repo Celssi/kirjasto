@@ -13,7 +13,7 @@ import {
 import { CoverImage } from '@/components/CoverImage';
 import { BarcodeFillButton } from '@/components/BarcodeFillButton';
 import { CreatorInput } from '@/components/CreatorInput';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { createItem, updateItem } from '@/lib/firestore';
 import { storeCover } from '@/lib/coverClient';
@@ -242,6 +242,7 @@ export default function ItemEditor({
   const [form, setForm] = useState<FormState>(() => toForm(item, draft));
   const [saving, setSaving] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const initializedWithoutItem = useRef(!item);
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm(current => ({ ...current, [key]: value }));
@@ -309,6 +310,16 @@ export default function ItemEditor({
   };
 
   const handleSave = async () => {
+    // Olemassa olevan nimikkeen lomake alustetaan kerran nimikkeen tiedoista.
+    // Jos lomake on alustettu ilman nimikettä, tyhjät kentät poistaisivat
+    // tallennettuja tietoja, joten tallennus estetään.
+    if (initializedWithoutItem.current && item) {
+      toaster.error({
+        title: 'Nimikettä ei ole ladattu',
+        description: 'Lataa sivu uudelleen ennen tallennusta.',
+      });
+      return;
+    }
     if (!form.title.trim()) {
       toaster.error({
         title: 'Nimi puuttuu',

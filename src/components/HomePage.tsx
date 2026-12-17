@@ -317,7 +317,15 @@ function HomeContent() {
             exit={{ opacity: 0, y: -8 }}
             transition={viewTransition}
           >
-            {viewMode === 'editor' ? (
+            {viewMode === 'editor' &&
+            itemIdFromUrl &&
+            selectedItem?.id !== itemIdFromUrl ? (
+              // Älä näytä tyhjää muokkauslomaketta ennen kuin nimike on ladattu:
+              // tyhjien kenttien tallennus poistaisi tallennetut tiedot.
+              <Center h="60vh" aria-busy="true">
+                <Spinner size="xl" color="teal.600" aria-label="Ladataan" />
+              </Center>
+            ) : viewMode === 'editor' ? (
               <ItemEditor
                 key={
                   selectedItem?.id ?? (draft ? `draft-${draft.barcode}` : 'new')
