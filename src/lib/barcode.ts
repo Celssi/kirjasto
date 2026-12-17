@@ -242,10 +242,11 @@ async function lookupMusicBrainz(code: string): Promise<BarcodeLookup | null> {
   const data = await fetchJson<MusicBrainzSearch>(
     `https://musicbrainz.org/ws/2/release/?${params.toString()}`
   );
-  const release = data?.releases?.find(
-    candidate =>
-      Boolean(candidate.barcode) && sameBarcodeDigits(candidate.barcode!, code)
-  );
+  const release = data?.releases?.find(candidate => {
+    const barcode = candidate.barcode;
+    if (!barcode) return false;
+    return sameBarcodeDigits(barcode, code);
+  });
   if (!release) return null;
   const credit = release['artist-credit']?.[0];
   const coverUrl = `https://coverartarchive.org/release/${release.id}/front-250`;
