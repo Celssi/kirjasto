@@ -20,6 +20,7 @@ import ItemsList from '@/components/ItemsList';
 import ItemEditor from '@/components/ItemEditor';
 import ItemViewer from '@/components/ItemViewer';
 import { BarcodeSearchDialog } from '@/components/BarcodeSearchDialog';
+import { useCatalogBackup } from '@/hooks/useCatalogBackup';
 
 function getViewFromSearchParams(
   searchParams: ReadonlyURLSearchParams
@@ -120,6 +121,13 @@ function HomeContent() {
   } = state;
 
   const { isInstallable, installPWA } = usePWA();
+  const {
+    importInputRef,
+    handleExportJson,
+    handleExportCsv,
+    handleImportFile,
+    openImport,
+  } = useCatalogBackup(user?.uid, () => dispatch({ type: 'refreshList' }));
 
   useEffect(() => {
     if (!user) return;
@@ -301,6 +309,16 @@ function HomeContent() {
         showSearch={viewMode === 'list'}
         onRandom={handleRandom}
         onScan={() => dispatch({ type: 'setScanOpen', scanOpen: true })}
+        onExportJson={() => void handleExportJson()}
+        onExportCsv={() => void handleExportCsv()}
+        onImportJson={openImport}
+      />
+      <input
+        ref={importInputRef}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={event => void handleImportFile(event.target.files?.[0])}
       />
       <BarcodeSearchDialog
         open={scanOpen}

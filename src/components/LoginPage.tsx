@@ -76,7 +76,7 @@ export default function LoginPage() {
             <Heading as="h1" size="2xl" mb={2}>
               Kirjasto
             </Heading>
-            <Text color="gray.600">
+            <Text color="fg.muted">
               Yhteinen kirja-, levy- ja elokuvakirjasto
             </Text>
           </Box>
@@ -98,7 +98,7 @@ export default function LoginPage() {
             Kirjaudu Google-tilillä
           </Button>
 
-          <Text fontSize="sm" color="gray.600" textAlign="center">
+          <Text fontSize="sm" color="fg.muted" textAlign="center">
             Kirjautuminen on rajattu valtuutetuille käyttäjille.
           </Text>
         </VStack>

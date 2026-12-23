@@ -23,8 +23,10 @@ import {
   Plus,
   Shuffle,
   ScanBarcode,
+  Upload,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { ColorModeButton, useColorModeValue } from '@/components/ui/color-mode';
 import {
   DrawerRoot,
   DrawerContent,
@@ -52,6 +54,9 @@ interface AppHeaderProps {
   showSearch?: boolean;
   onRandom?: () => void;
   onScan?: () => void;
+  onExportJson?: () => void;
+  onExportCsv?: () => void;
+  onImportJson?: () => void;
 }
 
 function SearchField({
@@ -110,6 +115,9 @@ function DesktopActions({
   onSignOut,
   userName,
   userPhoto,
+  onExportJson,
+  onExportCsv,
+  onImportJson,
 }: {
   onAddItem?: () => void;
   onRandom?: () => void;
@@ -119,6 +127,9 @@ function DesktopActions({
   onSignOut: () => Promise<void>;
   userName?: string | null;
   userPhoto?: string | null;
+  onExportJson?: () => void;
+  onExportCsv?: () => void;
+  onImportJson?: () => void;
 }) {
   return (
     <HStack gap={2} flexShrink={0}>
@@ -156,6 +167,7 @@ function DesktopActions({
         <Plus size={16} />
         Lisää
       </Button>
+      <ColorModeButton />
       <MenuRoot>
         <MenuTrigger asChild>
           <IconButton
@@ -182,6 +194,24 @@ function DesktopActions({
               Asenna sovellus
             </MenuItem>
           )}
+          {onExportJson && (
+            <MenuItem value="export-json" onClick={onExportJson} fontSize="sm">
+              <Download size={16} />
+              Vie JSON
+            </MenuItem>
+          )}
+          {onExportCsv && (
+            <MenuItem value="export-csv" onClick={onExportCsv} fontSize="sm">
+              <Download size={16} />
+              Vie CSV
+            </MenuItem>
+          )}
+          {onImportJson && (
+            <MenuItem value="import-json" onClick={onImportJson} fontSize="sm">
+              <Upload size={16} />
+              Tuo JSON
+            </MenuItem>
+          )}
           <MenuItem value="sign-out" onClick={onSignOut} fontSize="sm">
             <LogOut size={16} />
             Kirjaudu ulos
@@ -203,6 +233,9 @@ function MobileMenu({
   userName,
   userEmail,
   userPhoto,
+  onExportJson,
+  onExportCsv,
+  onImportJson,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -214,7 +247,11 @@ function MobileMenu({
   userName?: string | null;
   userEmail?: string | null;
   userPhoto?: string | null;
+  onExportJson?: () => void;
+  onExportCsv?: () => void;
+  onImportJson?: () => void;
 }) {
+  const mutedFg = useColorModeValue('gray.600', 'gray.300');
   return (
     <DrawerRoot
       open={isOpen}
@@ -239,7 +276,7 @@ function MobileMenu({
                 <Text fontSize="sm" fontWeight="medium">
                   {userName || 'Käyttäjä'}
                 </Text>
-                <Text fontSize="xs" color="gray.600">
+                <Text fontSize="xs" color={mutedFg}>
                   {userEmail}
                 </Text>
               </VStack>
@@ -289,6 +326,57 @@ function MobileMenu({
                 Asenna sovellus
               </Button>
             )}
+            {onExportJson && (
+              <Button
+                onClick={() => {
+                  onExportJson();
+                  onClose();
+                }}
+                w="full"
+                minH="44px"
+                justifyContent="flex-start"
+                variant="outline"
+              >
+                <Download size={16} />
+                Vie JSON
+              </Button>
+            )}
+            {onExportCsv && (
+              <Button
+                onClick={() => {
+                  onExportCsv();
+                  onClose();
+                }}
+                w="full"
+                minH="44px"
+                justifyContent="flex-start"
+                variant="outline"
+              >
+                <Download size={16} />
+                Vie CSV
+              </Button>
+            )}
+            {onImportJson && (
+              <Button
+                onClick={() => {
+                  onImportJson();
+                  onClose();
+                }}
+                w="full"
+                minH="44px"
+                justifyContent="flex-start"
+                variant="outline"
+              >
+                <Upload size={16} />
+                Tuo JSON
+              </Button>
+            )}
+            <Flex w="full" justify="space-between" align="center" pt={2}>
+              <Text fontSize="sm" color={mutedFg}>
+                Ulkoasu
+              </Text>
+              <ColorModeButton />
+            </Flex>
             <Button
               variant="ghost"
               onClick={onSignOut}
@@ -317,10 +405,19 @@ export default function AppHeader({
   showSearch = true,
   onRandom,
   onScan,
+  onExportJson,
+  onExportCsv,
+  onImportJson,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
   const { open: isOpen, onOpen, onClose } = useDisclosure();
   const isMobile = useBreakpointValue({ base: true, md: false });
+  const headerBg = useColorModeValue(
+    'rgba(250, 246, 238, 0.88)',
+    'rgba(30, 35, 41, 0.92)'
+  );
+  const headerBorder = useColorModeValue('blackAlpha.100', 'whiteAlpha.200');
+  const brandColor = useColorModeValue('gray.900', 'gray.50');
 
   const handleSignOut = async () => {
     try {
@@ -335,10 +432,10 @@ export default function AppHeader({
     <>
       <Box
         as="header"
-        bg="rgba(250, 246, 238, 0.88)"
+        bg={headerBg}
         backdropFilter="blur(18px)"
         borderBottom="1px solid"
-        borderColor="blackAlpha.100"
+        borderColor={headerBorder}
         position="sticky"
         top={0}
         zIndex={100}
@@ -361,7 +458,7 @@ export default function AppHeader({
                 as="p"
                 size={{ base: 'md', md: 'lg' }}
                 fontWeight="semibold"
-                color="gray.900"
+                color={brandColor}
               >
                 Kirjasto
               </Heading>
@@ -381,6 +478,9 @@ export default function AppHeader({
                 onSignOut={handleSignOut}
                 userName={user?.displayName || user?.email}
                 userPhoto={user?.photoURL}
+                onExportJson={onExportJson}
+                onExportCsv={onExportCsv}
+                onImportJson={onImportJson}
               />
             )}
 
@@ -447,6 +547,9 @@ export default function AppHeader({
         userName={user?.displayName}
         userEmail={user?.email}
         userPhoto={user?.photoURL}
+        onExportJson={onExportJson}
+        onExportCsv={onExportCsv}
+        onImportJson={onImportJson}
       />
     </>
   );

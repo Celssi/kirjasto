@@ -83,7 +83,10 @@ export const viewport = {
   // No maximumScale/userScalable: pinch zoom must stay available (WCAG 1.4.4).
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#faf6ee',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf6ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#1e2329' },
+  ],
 };
 
 export default function RootLayout({
