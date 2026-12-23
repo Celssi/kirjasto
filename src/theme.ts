@@ -19,9 +19,26 @@ export const system = createSystem(defaultConfig, {
     semanticTokens: {
       colors: {
         bg: {
-          DEFAULT: { value: '#faf6ee' },
-          subtle: { value: '#faf6ee' },
-          panel: { value: '#fffdf9' },
+          DEFAULT: {
+            value: { base: '#faf6ee', _dark: '#252a32' },
+          },
+          canvas: {
+            value: { base: '#faf6ee', _dark: '#1e2329' },
+          },
+          subtle: {
+            value: { base: '#faf6ee', _dark: '#1e2329' },
+          },
+          panel: {
+            value: { base: '#fffdf9', _dark: '#2d343e' },
+          },
+        },
+        fg: {
+          DEFAULT: {
+            value: { base: '{colors.gray.900}', _dark: '{colors.gray.50}' },
+          },
+          muted: {
+            value: { base: '{colors.gray.600}', _dark: '{colors.gray.200}' },
+          },
         },
         teal: {
           solid: { value: '{colors.teal.700}' },

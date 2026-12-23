@@ -224,6 +224,8 @@ export default function ItemsList({
     count: visible.length,
   });
 
+  const collectionEmpty = items.length === 0;
+
   const handleBulkDelete = async () => {
     const toDelete = [...selection.ids];
     if (toDelete.length === 0) return;
@@ -286,7 +288,7 @@ export default function ItemsList({
           <Heading as="h1" srOnly>
             {titles.fullTitle}
           </Heading>
-          <Text fontSize="sm" color="gray.600" aria-live="polite">
+          <Text fontSize="sm" color="fg.muted" aria-live="polite">
             {titles.heading}
           </Text>
         </Box>
@@ -316,13 +318,15 @@ export default function ItemsList({
           px={6}
           py={16}
           textAlign="center"
-          color="gray.600"
+          color="fg.muted"
         >
-          <Text fontWeight="medium" color="gray.700" mb={1}>
-            Ei nimikkeitä
+          <Text fontWeight="medium" color="fg" mb={1}>
+            {collectionEmpty ? 'Kirjasto on tyhjä' : 'Ei nimikkeitä'}
           </Text>
           <Text fontSize="sm">
-            Kokeile toista hakua tai valitse toinen kategoria.
+            {collectionEmpty
+              ? 'Lisää ensimmäinen nimike Lisää-painikkeesta.'
+              : 'Kokeile toista hakua tai valitse toinen kategoria.'}
           </Text>
         </Box>
       ) : (

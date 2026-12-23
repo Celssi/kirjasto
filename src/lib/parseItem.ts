@@ -26,8 +26,8 @@ export function parseRawItem(
   const trimmed = raw.trim();
   let working = trimmed;
   let shelfCode: string | undefined;
-  let year: number | undefined;
-  let originalTitle: string | undefined;
+  const year: number | undefined = undefined;
+  const originalTitle: string | undefined = undefined;
 
   if (category === 'dvd') {
     const codeMatch = working.match(DVD_CODE);
