@@ -80,8 +80,6 @@ availableSecrets:
       env: NEXT_PUBLIC_FIREBASE_APP_ID
     - versionName: projects/$_AR_PROJECT_ID/secrets/KIRJASTO_ALLOWED_EMAILS/versions/latest
       env: NEXT_PUBLIC_ALLOWED_EMAILS
-    - versionName: projects/$_AR_PROJECT_ID/secrets/KIRJASTO_TMDB_API_KEY/versions/latest
-      env: KIRJASTO_TMDB_API_KEY
 options:
   substitutionOption: ALLOW_LOOSE
   logging: CLOUD_LOGGING_ONLY
