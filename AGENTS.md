@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Finnish UI copy; keep tone clear and practical.
 - Stack: Next.js 16 (App Router), React 19, Chakra UI 3, Firebase Auth/Firestore.
-- Vertex or Cloud Run in `europe-north1`; Firestore in `europe-north1`.
+- Cloud Run in `europe-north1`; Firestore in `europe-north1`. No Vertex or LLM calls.
 - Shared collection for allowed Google accounts only.
 - Do not commit or push unless the user explicitly asks.
 - Never commit secrets, `.env`, or credentials.
